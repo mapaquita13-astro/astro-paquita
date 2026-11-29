@@ -9,3 +9,112 @@
 
 /* Aucun numéro de version interne ne doit apparaître dans l’interface publique. */
 .ap-version-chip{display:none!important;}
+
+/* ==========================================================================
+   THÈME « NUIT DORÉE » — 29/11/2026
+   Couche d'apparence uniquement : aucune logique ni aucun calcul modifié.
+   Pour revenir à l'ancien look : supprimer tout ce bloc.
+   ========================================================================== */
+html body.ap-final-active,html body.ap-auth-open{background:#1b0f24!important;color:#f4ece0}
+html body.ap-final-active #ap-final-root,html body.ap-auth-open #ap-final-root{
+  background:radial-gradient(120% 60% at 85% 0%,#4a2654 0%,#2a1535 38%,#1b0f24 70%) fixed!important;
+  font-family:Inter,Lato,system-ui,-apple-system,sans-serif}
+/* Héros : l'image home.jpg contenait une ancienne maquette (logo, bouton FR et textes
+   incrustés qui se superposaient à l'en-tête). Remplacée par un ciel étoilé propre. */
+html body .ap-home-landscape,html body .ap-auth-visual{
+  background-image:
+    radial-gradient(1.4px 1.4px at 12% 22%,#f4ece0 50%,transparent 51%),
+    radial-gradient(1px 1px at 28% 12%,#f4ece0 50%,transparent 51%),
+    radial-gradient(1.2px 1.2px at 46% 30%,#e3c88f 50%,transparent 51%),
+    radial-gradient(1px 1px at 63% 9%,#f4ece0 50%,transparent 51%),
+    radial-gradient(1.6px 1.6px at 78% 26%,#f4ece0 50%,transparent 51%),
+    radial-gradient(1px 1px at 90% 14%,#e3c88f 50%,transparent 51%),
+    radial-gradient(1px 1px at 8% 48%,#f4ece0 50%,transparent 51%),
+    radial-gradient(1.2px 1.2px at 36% 56%,#f4ece0 50%,transparent 51%),
+    radial-gradient(1px 1px at 70% 44%,#f4ece0 50%,transparent 51%),
+    radial-gradient(70px 70px at 80% 30%,rgba(244,226,180,.95) 0,rgba(227,200,143,.55) 55%,transparent 72%),
+    radial-gradient(220px 220px at 80% 30%,rgba(227,200,143,.18),transparent 70%),
+    linear-gradient(180deg,#2a1535 0%,#3a1d47 55%,#1b0f24 100%)!important;
+  background-size:auto!important;background-position:0 0!important}
+html body .ap-home-landscape:after{background:linear-gradient(180deg,transparent 55%,#1b0f24)!important}
+/* Typographie */
+html body.ap-final-active #ap-final-root h1,html body.ap-final-active #ap-final-root h2,
+html body.ap-final-active #ap-final-root h3,html body.ap-auth-open #ap-final-root h1,
+html body.ap-auth-open #ap-final-root h2{font-family:'Cormorant Garamond',Georgia,serif!important;letter-spacing:.2px}
+/* Cartes : papier crème sur fond de nuit, liseré doré */
+html body.ap-final-active #ap-final-root .ap-card,
+html body.ap-final-active #ap-final-root .ap-report,
+html body.ap-auth-open #ap-final-root .ap-auth-card{
+  background:#f8f1e6!important;color:#2a1535;border:1px solid rgba(227,200,143,.55)!important;
+  border-radius:22px!important;box-shadow:0 18px 40px rgba(0,0,0,.28)!important}
+/* Titres et textes posés directement sur le fond sombre */
+html body.ap-final-active #ap-final-root .ap-mobile-title,
+html body.ap-final-active #ap-final-root .ap-breadcrumb,
+html body.ap-final-active #ap-final-root .ap-content>h1,
+html body.ap-final-active #ap-final-root .ap-content>h2,
+html body.ap-final-active #ap-final-root .ap-content>p,
+html body.ap-final-active #ap-final-root .ap-home-mantra{color:#f4ece0!important}
+html body.ap-final-active #ap-final-root .ap-eyebrow{color:#e3c88f!important}
+/* Boutons */
+html body.ap-final-active #ap-final-root .ap-btn-gold,
+html body.ap-final-active #ap-final-root .ap-btn-primary,
+html body.ap-auth-open #ap-final-root .ap-btn-primary{
+  background:#e3c88f!important;color:#2a1535!important;border:0!important;border-radius:999px!important;
+  box-shadow:0 8px 22px rgba(227,200,143,.25)!important;min-height:46px}
+html body.ap-final-active #ap-final-root .ap-btn-soft,
+html body.ap-final-active #ap-final-root .ap-ghost-btn{
+  background:transparent!important;color:#e3c88f!important;border:1px solid rgba(227,200,143,.6)!important;border-radius:999px!important}
+/* Pastilles et onglets */
+html body.ap-final-active #ap-final-root .ap-chip,
+html body.ap-final-active #ap-final-root .ap-badge{background:#ead9bd!important;color:#5a3a1c!important;border:0!important}
+html body.ap-final-active #ap-final-root .ap-tab.active,
+html body.ap-final-active #ap-final-root .ap-tab[aria-selected="true"],
+html body.ap-auth-open #ap-final-root .ap-auth-tabs button.active{background:#2a1535!important;color:#e3c88f!important}
+/* Champs */
+html body #ap-final-root .ap-field input,html body #ap-final-root .ap-field select,html body #ap-final-root .ap-field textarea{
+  border-radius:14px!important;border:1px solid rgba(90,58,28,.25)!important;background:#fffdf8!important;min-height:46px;font-size:16px}
+html body #ap-final-root .ap-field input:focus,html body #ap-final-root .ap-field select:focus{outline:2px solid #e3c88f!important;outline-offset:1px}
+/* Barre de navigation du bas */
+html body.ap-final-active .ap-mobile-nav{
+  background:rgba(20,10,27,.94)!important;border:1px solid rgba(227,200,143,.28)!important;
+  box-shadow:0 12px 30px rgba(0,0,0,.45)!important;backdrop-filter:blur(16px)}
+html body.ap-final-active .ap-mobile-nav button,html body.ap-final-active .ap-mobile-nav a{color:#a996a8!important}
+html body.ap-final-active .ap-mobile-nav .active,html body.ap-final-active .ap-mobile-nav [aria-current]{color:#e3c88f!important}
+/* En-tête : boutons langue et profil lisibles sur la nuit */
+html body.ap-final-active #ap-final-root .ap-lang,html body.ap-final-active #ap-final-root .ap-top-actions button{
+  background:rgba(255,255,255,.08)!important;color:#f4ece0!important;border:1px solid rgba(227,200,143,.45)!important}
+@media (prefers-reduced-motion:reduce){html body #ap-final-root *{transition:none!important;animation:none!important}}
+
+/* --- Accueil V121 (ap121) : même thème --- */
+html body.ap121-custom-open{background:#1b0f24!important;color:#f4ece0!important}
+html body #ap121-root{background:radial-gradient(120% 60% at 85% 0%,#4a2654 0%,#2a1535 38%,#1b0f24 70%)!important;font-family:Inter,Lato,system-ui,sans-serif}
+html body #ap121-root .ap121-hero{
+  background-image:
+    radial-gradient(1.4px 1.4px at 12% 18%,#f4ece0 50%,transparent 51%),
+    radial-gradient(1px 1px at 30% 10%,#f4ece0 50%,transparent 51%),
+    radial-gradient(1.2px 1.2px at 48% 26%,#e3c88f 50%,transparent 51%),
+    radial-gradient(1px 1px at 61% 7%,#f4ece0 50%,transparent 51%),
+    radial-gradient(1.6px 1.6px at 92% 40%,#f4ece0 50%,transparent 51%),
+    radial-gradient(1px 1px at 6% 52%,#e3c88f 50%,transparent 51%),
+    radial-gradient(1.2px 1.2px at 40% 62%,#f4ece0 50%,transparent 51%),
+    radial-gradient(1px 1px at 72% 70%,#f4ece0 50%,transparent 51%),
+    radial-gradient(64px 64px at 80% 24%,rgba(244,226,180,.95) 0,rgba(227,200,143,.5) 55%,transparent 72%),
+    radial-gradient(230px 230px at 80% 24%,rgba(227,200,143,.16),transparent 70%),
+    linear-gradient(180deg,#2a1535 0%,#3a1d47 60%,#2a1535 100%)!important;
+  background-size:auto!important;background-position:0 0!important;box-shadow:none!important;border-radius:0 0 32px 32px!important}
+html body #ap121-root .ap121-hero:before,html body #ap121-root .ap121-hero:after{background:none!important}
+html body #ap121-root .ap121-hero h1,html body #ap121-root .ap121-hero h2{font-family:'Cormorant Garamond',Georgia,serif!important}
+html body #ap121-root .ap121-kicker{color:#e3c88f!important}
+html body #ap121-root .ap121-cta{background:#e3c88f!important;color:#2a1535!important;border:0!important;border-radius:999px!important;min-height:46px;box-shadow:0 8px 22px rgba(227,200,143,.25)!important}
+html body #ap121-root .ap121-card,html body #ap121-root .ap121-feature,html body #ap121-root .ap121-story-card,html body #ap121-root .ap121-result{
+  background:#f8f1e6!important;border:1px solid rgba(227,200,143,.55)!important;border-radius:22px!important;box-shadow:0 18px 40px rgba(0,0,0,.28)!important}
+html body #ap121-root .ap121-wrap>.ap121-title-row h2,html body #ap121-root .ap121-wrap>.ap121-title-row h3,html body #ap121-root .ap121-wrap>h2,html body #ap121-root .ap121-wrap>h3{color:#f4ece0!important;font-family:'Cormorant Garamond',Georgia,serif!important}
+html body #ap121-root .ap121-wrap>.ap121-title-row,html body #ap121-root .ap121-wrap>.ap121-title-row *{color:#f4ece0}
+html body #ap121-root .ap121-wrap>.ap121-title-row small,html body #ap121-root .ap121-wrap>.ap121-title-row span{color:#e3c88f!important}
+html body #ap121-root .ap121-pill,html body #ap121-root .ap121-label{background:#ead9bd!important;color:#5a3a1c!important}
+html body #ap121-root .ap121-arrow{background:#2a1535!important;color:#e3c88f!important}
+html body #ap121-root .ap121-banner{border:1px solid rgba(227,200,143,.4)}
+html body .ap121-bottom-nav{background:rgba(20,10,27,.95)!important;border-top:1px solid rgba(227,200,143,.28)!important;box-shadow:0 -10px 28px rgba(0,0,0,.4)!important;backdrop-filter:blur(16px)}
+html body .ap121-bottom-nav button{color:#a996a8!important;background:transparent!important}
+html body .ap121-bottom-nav button.active{color:#e3c88f!important;background:rgba(227,200,143,.12)!important}
+html body .ap121-bottom-nav button span{color:inherit!important}

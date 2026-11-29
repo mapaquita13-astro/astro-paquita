@@ -3,7 +3,7 @@
    - Scripts, styles, images, polices : cache puis mise à jour en arrière-plan.
    - Appels API (backend) et requêtes non-GET : jamais mis en cache.
    - Changer VERSION à chaque déploiement purge les anciens caches. */
-const VERSION = 'astro-paquita-prod-20261129';
+const VERSION = 'astro-paquita-prod-20261129-theme';
 const CACHE = 'ap-' + VERSION;
 const SHELL = [
   './',
