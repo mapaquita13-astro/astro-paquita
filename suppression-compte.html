@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Supprimer mon compte — Astro Paquita</title>
+<meta name="theme-color" content="#2e1830">
+<link rel="icon" href="icons/favicon-32.png">
+<style>
+:root{--ink:#2e1830;--plum:#4b2149;--gold:#b79055;--cream:#f8f1e6;--paper:#fffaf2;--muted:#6f6368;--line:rgba(78,38,67,.14)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.65 Lato,system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:var(--ink);color:#fff;padding:28px 20px}
+header a{color:var(--gold);text-decoration:none;font-size:14px}
+h1{font:600 34px/1.1 "Cormorant Garamond",Georgia,serif;margin:10px 0 0}
+main{max-width:640px;margin:0 auto;padding:24px 20px 60px}
+section{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:18px 20px;margin:0 0 14px}
+h2{font:600 22px/1.2 "Cormorant Garamond",Georgia,serif;color:var(--plum);margin:0 0 8px}
+label{display:block;font-weight:700;font-size:14px;margin:10px 0 4px}
+input{width:100%;height:46px;border:1px solid var(--line);border-radius:12px;padding:0 14px;font-size:16px;background:#fff}
+input:focus{outline:2px solid var(--gold);outline-offset:1px}
+a.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 22px;border-radius:999px;background:var(--plum);color:#fff;text-decoration:none;font-weight:700;margin-top:14px}
+.muted{color:var(--muted);font-size:14px}
+code{background:#f1e7d6;padding:2px 6px;border-radius:6px}
+</style>
+</head>
+<body>
+<header>
+<a href="./">← Retour à Astro Paquita</a>
+<h1>Supprimer mon compte</h1>
+</header>
+<main>
+<section>
+<h2>Ce qui sera supprimé</h2>
+<p>Votre compte, votre adresse e-mail, tous les profils de naissance enregistrés (les vôtres et ceux de vos proches), votre journal, vos préférences et votre historique de consultations.</p>
+<p class="muted">Conservé uniquement si la loi l'impose : les factures des achats (10 ans). Un abonnement en cours est résilié, sans remboursement de la période entamée.</p>
+</section>
+<section>
+<h2>Faire la demande</h2>
+<p>Indiquez l'adresse e-mail de votre compte, puis envoyez la demande. Elle est traitée sous 30 jours et vous recevez une confirmation.</p>
+<label for="email">E-mail du compte</label>
+<input id="email" type="email" autocomplete="email" placeholder="vous@exemple.fr">
+<a class="btn" id="send" href="mailto:mapaquita13@gmail.com?subject=Suppression%20de%20compte%20Astro%20Paquita">Envoyer la demande de suppression</a>
+<p class="muted">Si le bouton n'ouvre pas votre messagerie, écrivez à <code>mapaquita13@gmail.com</code> avec l'objet « Suppression de compte » depuis l'adresse de votre compte.</p>
+</section>
+</main>
+<script>
+{
+  const email = document.getElementById('email');
+  const send = document.getElementById('send');
+  const base = 'mailto:mapaquita13@gmail.com?subject=' + encodeURIComponent('Suppression de compte Astro Paquita');
+  email.addEventListener('input', () => {
+    send.href = base + '&body=' + encodeURIComponent('Je demande la suppression définitive de mon compte Astro Paquita associé à : ' + email.value.trim());
+  });
+}
+</script>
+</body>
+</html>
