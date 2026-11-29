@@ -6,10 +6,10 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Astro Paquita</title>
 <style>
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#f7efe5;color:#4b2149;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
-#ap-preview-frame{position:fixed;inset:0;width:100%;height:100%;border:0;background:#f7efe5;visibility:hidden}
-#ap-preview-boot{position:fixed;inset:0;display:grid;place-items:center;background:#f7efe5;z-index:10}
-.ap-boot-card{text-align:center;padding:28px}.ap-moon{font-size:44px}.ap-boot-card p{margin:12px 0 0;color:#75646d;font-size:14px}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#1b0f24;color:#f4ece0;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+#ap-preview-frame{position:fixed;inset:0;width:100%;height:100%;border:0;background:#1b0f24;visibility:hidden}
+#ap-preview-boot{position:fixed;inset:0;display:grid;place-items:center;background:#1b0f24;z-index:10}
+.ap-boot-card{text-align:center;padding:28px}.ap-moon{font-size:44px}.ap-boot-card p{margin:12px 0 0;color:#e3c88f;font-size:14px}
 #ap-preview-error{display:none;max-width:520px;padding:24px;text-align:center;line-height:1.55}.ap-error-title{font:600 28px Georgia,serif;margin-bottom:10px}.ap-error-code{font-size:12px;color:#7d6a74;margin-top:12px}
 .ap-reset-screen{position:fixed;inset:0;z-index:100;background:linear-gradient(180deg,#fbf5ec,#f5e9da);display:grid;place-items:center;padding:22px;overflow:auto}.ap-reset-card{width:min(460px,100%);background:#fffaf4;border:1px solid #e3d2bf;border-radius:28px;padding:30px;box-shadow:0 24px 70px rgba(72,28,63,.14)}.ap-reset-card h1{font:600 34px/1.05 Georgia,serif;margin:8px 0 12px;color:#4b2149}.ap-reset-card p{line-height:1.55;color:#6f5e68}.ap-reset-field{margin-top:16px}.ap-reset-field label{display:block;font-weight:700;margin-bottom:7px}.ap-reset-field input{box-sizing:border-box;width:100%;padding:13px 14px;border:1px solid #d9c8b8;border-radius:14px;background:white;font:inherit;color:#402039}.ap-reset-btn{width:100%;margin-top:20px;padding:14px 18px;border:0;border-radius:999px;background:#53164a;color:white;font-weight:800;font-size:16px;cursor:pointer}.ap-reset-btn:disabled{opacity:.55;cursor:default}.ap-reset-msg{margin-top:14px;padding:12px 14px;border-radius:14px;background:#f3e6df;color:#6d3944;display:none;line-height:1.45}.ap-reset-msg.ok{display:block;background:#e8f2ea;color:#315e3c}.ap-reset-msg.err{display:block;background:#f6e4e4;color:#8a3e45}.ap-reset-back{display:block;text-align:center;margin-top:14px;color:#6a2a61;font-weight:700;text-decoration:none}
 </style>
@@ -20,7 +20,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#f7efe5;col
 <script>
 (()=>{
  'use strict';
- const VERSION='20261127-profile-switch-v217';
+ const VERSION='20261129-nuit-doree-v218';
  const API_ORIGIN='https://astro-paquita-backend.onrender.com';
  const frame=document.getElementById('ap-preview-frame');
  const boot=document.getElementById('ap-preview-boot');
@@ -83,9 +83,9 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#f7efe5;col
  function addStyle(d){
    if(d.getElementById('ap-v162-gate-style'))return;
    const s=d.createElement('style');s.id='ap-v162-gate-style';s.textContent=`
-     html,body{margin:0!important;min-height:100%!important;background:#f8f1e7!important;}
+     html,body{margin:0!important;min-height:100%!important;background:#1b0f24!important;}
      body{overflow:hidden!important;}
-     #ap-final-root{position:fixed!important;inset:0!important;display:block!important;visibility:visible!important;z-index:2147483000!important;overflow:auto!important;background:#f8f1e7!important;}
+     #ap-final-root{position:fixed!important;inset:0!important;display:block!important;visibility:visible!important;z-index:2147483000!important;overflow:auto!important;background:#1b0f24!important;}
      #modal-compte,.ap-toast{z-index:2147483647!important;}
      #ap-auth-forgot{display:block;width:100%;margin:10px 0 2px;border:0;background:transparent;color:#6a2a61;font:700 14px/1.3 Lato,Arial,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:5px;}
      /* V198 — Bouton de validation du code promo toujours visible. */
@@ -97,9 +97,11 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#f7efe5;col
    `;d.head.appendChild(s);
  }
  function ensureCss(d){
-   const existing=[...d.querySelectorAll('link[rel="stylesheet"]')].find(x=>(x.getAttribute('href')||'').includes('refonte-final.css'));
-   if(existing){existing.href='/assets/refonte-final.css?v='+VERSION;return;}
-   const l=d.createElement('link');l.rel='stylesheet';l.href='/assets/refonte-final.css?v='+VERSION;d.head.appendChild(l);
+   const links=[...d.querySelectorAll('link[rel="stylesheet"]')].filter(x=>(x.getAttribute('href')||'').includes('refonte-final.css'));
+   for(const link of links)link.href='/assets/refonte-final.css?v='+VERSION;
+   let l=d.getElementById('ap-theme-nuit-doree');
+   if(!l){l=d.createElement('link');l.id='ap-theme-nuit-doree';l.rel='stylesheet';d.head.appendChild(l);}
+   l.href='/assets/refonte-final.css?v='+VERSION;
  }
  function loadScript(d,src){return new Promise((resolve,reject)=>{const existing=[...d.scripts].find(s=>(s.getAttribute('src')||'').split('?')[0]===src);if(existing){if(existing.dataset.loaded==='1')return resolve();existing.addEventListener('load',resolve,{once:true});setTimeout(resolve,250);return;}const s=d.createElement('script');s.src=src+(src.includes('?')?'&':'?')+'v='+VERSION;s.onload=()=>{s.dataset.loaded='1';resolve();};s.onerror=()=>reject(new Error('Chargement impossible : '+src));d.body.appendChild(s);});}
  // Journal minimal des ouvertures de modules, sans contenu des lectures.

@@ -118,3 +118,31 @@ html body .ap121-bottom-nav{background:rgba(20,10,27,.95)!important;border-top:1
 html body .ap121-bottom-nav button{color:#a996a8!important;background:transparent!important}
 html body .ap121-bottom-nav button.active{color:#e3c88f!important;background:rgba(227,200,143,.12)!important}
 html body .ap121-bottom-nav button span{color:inherit!important}
+
+/* Nuit dorée : surfaces réellement utilisées par la coque V127/V161. */
+html body.ap-final-active #ap-final-root .ap-shell,
+html body.ap-final-active #ap-final-root .ap-main,
+html body.ap-final-active #ap-final-root .ap-home-mobile,
+html body.ap-final-active #ap-final-root .ap-home-desktop,
+html body.ap-auth-open #ap-final-root .ap-auth-shell{background:transparent!important}
+html body.ap-final-active #ap-final-root .ap-top,
+html body.ap-final-active #ap-final-root .ap-side{
+  background:#2a1535!important;color:#f4ece0!important;border-color:rgba(227,200,143,.35)!important}
+html body.ap-final-active #ap-final-root .ap-top .ap-mobile-title,
+html body.ap-final-active #ap-final-root .ap-top .ap-breadcrumb,
+html body.ap-final-active #ap-final-root .ap-top .ap-mobile-back,
+html body.ap-final-active #ap-final-root .ap-top .ap-mobile-action,
+html body.ap-final-active #ap-final-root .ap-side .ap-brand-name,
+html body.ap-final-active #ap-final-root .ap-side .ap-brand-sub,
+html body.ap-final-active #ap-final-root .ap-side .ap-navbtn{color:#f4ece0!important}
+html body.ap-final-active #ap-final-root .ap-side .ap-navbtn.active{background:rgba(227,200,143,.14)!important;color:#e3c88f!important}
+html body.ap-final-active #ap-final-root .ap-home-quote,
+html body.ap-final-active #ap-final-root .ap-home-mantra{background:transparent!important;color:#f4ece0!important}
+html body.ap-final-active #ap-final-root .ap-home-shortcuts{background:transparent!important}
+html body.ap-final-active #ap-final-root .ap-home-shortcuts button{background:#f8f1e6!important;color:#2a1535!important;border-color:#e3c88f!important}
+html body.ap-final-active #ap-final-root .ap-home-shortcuts button i{color:#6a4223!important}
+html body.ap-final-active #ap-final-root .ap-home-horoscope{background:#e3c88f!important;color:#2a1535!important;border-color:#e3c88f!important}
+html body.ap-final-active #ap-final-root .ap-home-desktop .ap-hero-card{
+  --hero:radial-gradient(1.4px 1.4px at 12% 22%,#f4ece0 50%,transparent 51%),radial-gradient(1px 1px at 28% 12%,#f4ece0 50%,transparent 51%),radial-gradient(1.2px 1.2px at 46% 30%,#e3c88f 50%,transparent 51%),radial-gradient(1px 1px at 63% 9%,#f4ece0 50%,transparent 51%),radial-gradient(70px 70px at 80% 30%,#f4e2b4 0,rgba(227,200,143,.55) 55%,transparent 72%),linear-gradient(180deg,#2a1535,#3a1d47 55%,#1b0f24)!important}
+html body.ap-final-active #ap-final-root .ap-content>section>.ap-title,
+html body.ap-final-active #ap-final-root .ap-content>section>.ap-subtitle{color:#f4ece0!important}
