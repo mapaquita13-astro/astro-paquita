@@ -1,47 +1,81 @@
-/* Astro Paquita V161 — service worker de prévisualisation */
-const VERSION='astro-paquita-v161-preview-20260927-3';
-const UI_PATHS=new Set([
-  '/truth-engine.js',
-  '/refonte-final.js',
-  '/refonte-final.css',
-  '/assets/truth-engine.js',
-  '/assets/refonte-final.js',
-  '/assets/refonte-final.css',
-  '/assets/refonte-v127-base.js',
-  '/assets/refonte-v127-base.css',
-  '/assets/v161-logic.js',
-  '/assets/v161-ui.css',
-  '/assets/v161-future.css'
-]);
+/* Astro Paquita — service worker de production
+   - Pages HTML : réseau d'abord (toujours la dernière version), copie en cache pour le hors-ligne.
+   - Scripts, styles, images, polices : cache puis mise à jour en arrière-plan.
+   - Appels API (backend) et requêtes non-GET : jamais mis en cache.
+   - Changer VERSION à chaque déploiement purge les anciens caches. */
+const VERSION = 'astro-paquita-prod-20261129';
+const CACHE = 'ap-' + VERSION;
+const SHELL = [
+  './',
+  './index.html',
+  './app-v121.html',
+  './manifest.json',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
+  './offline.html'
+];
 
-self.addEventListener('install',()=>self.skipWaiting());
-
-self.addEventListener('activate',event=>event.waitUntil((async()=>{
-  for(const n of await caches.keys()) await caches.delete(n);
-  await self.clients.claim();
-})()));
-
-self.addEventListener('fetch',event=>{
-  const r=event.request;
-  if(r.method!=='GET') return;
-  const u=new URL(r.url);
-
-  if(r.mode==='navigate'||r.destination==='document'){
-    event.respondWith(fetch(r,{cache:'no-store'}).catch(()=>caches.match(r)));
-    return;
-  }
-
-  if(u.origin===self.location.origin && UI_PATHS.has(u.pathname)){
-    u.searchParams.set('v','20260927-v161c');
-    event.respondWith(fetch(u.toString(),{cache:'no-store',credentials:'same-origin'}).catch(()=>fetch(r,{cache:'no-store'})));
-    return;
-  }
-
-  event.respondWith(fetch(r).catch(()=>caches.match(r)));
+self.addEventListener('install', event => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    await Promise.allSettled(SHELL.map(u => cache.add(new Request(u, { cache: 'reload' }))));
+    await self.skipWaiting();
+  })());
 });
 
-self.addEventListener('message',event=>{
-  if(event.data&&event.data.type==='SHOW_NOTIFICATION'){
-    self.registration.showNotification(event.data.title||'Astro Paquita',{body:event.data.body||'',icon:event.data.icon||undefined});
+self.addEventListener('activate', event => {
+  event.waitUntil((async () => {
+    for (const name of await caches.keys()) {
+      if (name !== CACHE) await caches.delete(name);
+    }
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener('fetch', event => {
+  const req = event.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+
+  // Backend, Stripe, IA : toujours en direct, jamais en cache.
+  if (url.origin !== self.location.origin && !/cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com/.test(url.host)) return;
+  if (url.pathname.startsWith('/api/')) return;
+
+  // Pages : réseau d'abord.
+  if (req.mode === 'navigate' || req.destination === 'document') {
+    event.respondWith((async () => {
+      try {
+        const fresh = await fetch(req, { cache: 'no-store' });
+        const cache = await caches.open(CACHE);
+        cache.put(url.origin + url.pathname, fresh.clone());
+        return fresh;
+      } catch (e) {
+        return (await caches.match(url.origin + url.pathname)) ||
+               (await caches.match('./app-v121.html')) ||
+               (await caches.match('./offline.html'));
+      }
+    })());
+    return;
+  }
+
+  // Ressources : cache puis mise à jour en arrière-plan.
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE);
+    const cached = await cache.match(req);
+    const network = fetch(req).then(res => {
+      if (res && (res.ok || res.type === 'opaque')) cache.put(req, res.clone());
+      return res;
+    }).catch(() => cached);
+    return cached || network;
+  })());
+});
+
+self.addEventListener('message', event => {
+  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
+  if (event.data && event.data.type === 'SHOW_NOTIFICATION') {
+    self.registration.showNotification(event.data.title || 'Astro Paquita', {
+      body: event.data.body || '',
+      icon: event.data.icon || 'icons/icon-192.png'
+    });
   }
 });
