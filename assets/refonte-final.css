@@ -190,3 +190,14 @@ html body #ap-final-root .apx-tabs button i{font-style:normal;color:#e3c88f}
 html body #ap-final-root .apx-tabs button.active{background:#e3c88f;color:#2a1535}
 html body #ap-final-root .apx-tabs button.active i{color:#2a1535}
 html body.ap-route-forecast #ap-final-root .ap-tabs:has([data-route="calendar"]),html body.ap-route-forecast #ap-final-root .ap-tabs.ap-forecast-mode{display:none!important}
+/* --- « Plus » : accès Relations et Portrait enfant --- */
+html body #ap-final-root .apx-more{display:grid;gap:8px;margin:4px 0 16px}
+html body #ap-final-root .apx-more button{display:flex;align-items:center;gap:12px;min-height:54px;padding:10px 16px;border-radius:18px;border:1px solid rgba(227,200,143,.25);background:rgba(255,255,255,.06);color:#f4ece0;font:600 15px Inter,Lato,sans-serif;text-align:left;cursor:pointer}
+html body #ap-final-root .apx-more i{font-style:normal;color:#e3c88f;font-size:20px;width:24px;text-align:center}
+html body #ap-final-root .apx-more span{flex:1}
+html body #ap-final-root .apx-more b{color:#e3c88f;font-size:22px;font-weight:400}
+html body #ap-final-root .apx-adv{margin:6px 0 12px;border:1px dashed rgba(90,58,28,.3);border-radius:14px;padding:10px 12px;background:rgba(255,255,255,.4)}
+html body #ap-final-root .apx-adv summary{cursor:pointer;font:600 13.5px Inter,Lato,sans-serif;color:#5a3a1c;list-style:none}
+html body #ap-final-root .apx-adv summary::before{content:'▸ ';color:#b9975a}
+html body #ap-final-root .apx-adv[open] summary::before{content:'▾ '}
+html body #ap-final-root .apx-adv summary small{display:block;font-weight:400;color:#7a6a5e;margin-top:2px}
