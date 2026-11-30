@@ -83,7 +83,7 @@ document.getElementById('ap-page').innerHTML=`<section class="apx-home">
 ${ok?`<article class="apx-energy"><svg viewBox="0 0 92 92" width="96" height="96" role="img" aria-label="Énergie du jour ${score} sur 100"><circle cx="46" cy="46" r="38" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="7"/><circle cx="46" cy="46" r="38" fill="none" stroke="#e3c88f" stroke-width="7" stroke-linecap="round" stroke-dasharray="${dash} ${C.toFixed(1)}" transform="rotate(-90 46 46)"/><text x="46" y="51" text-anchor="middle" fill="#f4ece0" font-family="Cormorant Garamond,Georgia,serif" font-size="30" font-weight="600">${score}</text><text x="46" y="66" text-anchor="middle" fill="#cbb9c9" font-size="9" font-family="Inter,Lato,sans-serif">sur 100</text></svg>
 <div><small class="apx-k">VOTRE JOURNÉE</small><h2>${esc(top&&top.label?top.label:(d&&d.signals&&d.signals.length?d.signals.length+' influence'+(d.signals.length>1?'s':'')+' du jour':'Ciel calme'))}</h2><p>${esc(advice)}</p></div></article>
 <div class="apx-bars">${bar('amour','Amour','#e7a6b4')}${bar('travail','Travail','#e3c88f')}${bar('bienetre','Énergie','#9fc7c0')}</div>
-<button class="apx-next" data-route="timing" id="apx-next"><span class="apx-planet">♃</span><span class="apx-next-txt"><small class="apx-k">PROCHAIN TEMPS FORT</small><b>Recherche en cours…</b><span>Vos meilleures fenêtres des prochaines semaines</span></span><span class="apx-chev">›</span></button>
+<button class="apx-next" id="apx-next" aria-expanded="false" aria-controls="apx-next-detail"><span class="apx-planet">♃</span><span class="apx-next-txt"><small class="apx-k">PROCHAIN TEMPS FORT</small><b>Recherche en cours…</b><span>Vos meilleures fenêtres des prochaines semaines</span></span><span class="apx-chev">›</span></button><div class="apx-next-detail" id="apx-next-detail" hidden></div>
 <button class="apx-cta" id="apx-today-btn">Lire mon horoscope du jour</button>`
 :`<article class="apx-energy apx-empty"><div><small class="apx-k">PREMIÈRE ÉTAPE</small><h2>Créez votre profil de naissance</h2><p>Date, heure et lieu de naissance : c’est tout ce qu’il faut pour calculer votre thème et vos prévisions.</p><button class="apx-cta" id="apx-create-profile">Créer mon profil</button></div></article>`}
 <h3 class="apx-h3">Explorer</h3>
@@ -91,12 +91,31 @@ ${ok?`<article class="apx-energy"><svg viewBox="0 0 92 92" width="96" height="96
 <p class="apx-mantra">« Les astres ne décident pas pour vous,<br>ils éclairent vos choix. »</p>
 </section>`;
 document.querySelectorAll('#ap-page [data-route]').forEach(x=>x.onclick=()=>route(x.dataset.route));
+const nx=document.getElementById('apx-next');if(nx)nx.onclick=()=>apxToggleNext();
 const cp=document.getElementById('apx-create-profile');if(cp)cp.onclick=()=>{apxOpenForm=true;route('profile');};
-const tb=document.getElementById('apx-today-btn');if(tb)tb.onclick=()=>{apxTodayStep='period';route('forecast');setTimeout(apxTodayFlow,120);};
-if(ok){setTimeout(()=>{try{const el=document.getElementById('apx-next');if(!el)return;let best=null;for(let k=1;k<=21;k++){const dd=AstroTruth.addDays?AstroTruth.addDays(now,k):new Date(now.getTime()+k*864e5);const r=AstroTruth.day(dd instanceof Date?dd:new Date(dd),'all');const sig=r.signals||[];const sc=sig.reduce((n,s)=>n+(s.polarity==='positive'?1:s.polarity==='difficile'?-1:0)*Math.max(1,Math.min(8,s.force||1)),0);if(!best||sc>best.sc)best={sc,date:r.date,top:sig.filter(s=>s.polarity==='positive').sort((a,b)=>(b.force||0)-(a.force||0))[0]};}
- if(best&&best.sc>0){el.querySelector('b').textContent=(best.top&&best.top.label)||'Journée favorable';el.querySelector('.apx-next-txt>small').textContent='PROCHAIN TEMPS FORT · '+fmtDate(best.date,{day:'numeric',month:'short'}).toUpperCase();el.querySelector('.apx-next-txt>span').textContent=best.top&&best.top.domainLabel?'Domaine : '+best.top.domainLabel:'Une fenêtre à saisir';}
+const tb=document.getElementById('apx-today-btn');if(tb)tb.onclick=()=>{apxTargetDate='';apxTodayStep='period';route('forecast');setTimeout(apxTodayFlow,120);};
+if(ok){setTimeout(()=>{try{const el=document.getElementById('apx-next');if(!el)return;let best=null;for(let k=1;k<=21;k++){const dd=AstroTruth.addDays?AstroTruth.addDays(now,k):new Date(now.getTime()+k*864e5);const r=AstroTruth.day(dd instanceof Date?dd:new Date(dd),'all');const sig=r.signals||[];const sc=sig.reduce((n,s)=>n+(s.polarity==='positive'?1:s.polarity==='difficile'?-1:0)*Math.max(1,Math.min(8,s.force||1)),0);if(!best||sc>best.sc)best={sc,date:r.date,signals:sig,top:sig.filter(s=>s.polarity==='positive').sort((a,b)=>(b.force||0)-(a.force||0))[0]};}
+ if(best&&best.sc>0){apxBest=best;el.querySelector('b').textContent=(best.top&&best.top.label)||'Journée favorable';el.querySelector('.apx-next-txt>small').textContent='PROCHAIN TEMPS FORT · '+fmtDate(best.date,{day:'numeric',month:'short'}).toUpperCase();el.querySelector('.apx-next-txt>span').textContent=best.top&&best.top.domainLabel?'Domaine : '+best.top.domainLabel:'Une fenêtre à saisir';}
  else{el.querySelector('b').textContent='Pas de pic marqué sur 3 semaines';el.querySelector('.apx-next-txt>span').textContent='Explorez Le bon moment pour un objectif précis';}}catch(e){}},60);}
 }
+/* « Prochain temps fort » : explication sur place (influences du jour, domaines), puis lecture détaillée de la date. */
+let apxBest=null;
+function apxToggleNext(){const btn=document.getElementById('apx-next'),box=document.getElementById('apx-next-detail');if(!btn||!box)return;
+ if(!apxBest){box.hidden=false;box.innerHTML='<p class="apx-nd-txt">Recherche du prochain temps fort en cours… réessayez dans un instant.</p>';return;}
+ const open=box.hidden;box.hidden=!open;btn.setAttribute('aria-expanded',String(open));btn.classList.toggle('open',open);if(!open)return;
+ const b=apxBest,sig=(b.signals||[]).slice().sort((x,y)=>(y.force||0)-(x.force||0));
+ const pos=sig.filter(x=>x.polarity==='positive'),neg=sig.filter(x=>x.polarity==='difficile');
+ const doms={};pos.forEach(x=>{const k=x.domainLabel||x.domain;doms[k]=(doms[k]||0)+Math.max(1,x.force||1);});
+ const topDoms=Object.entries(doms).sort((a,c)=>c[1]-a[1]).slice(0,2).map(x=>x[0]);
+ const when=fmtDate(b.date,{weekday:'long',day:'numeric',month:'long'});
+ const pol=x=>x.polarity==='positive'?['soutien','apx-pos']:x.polarity==='difficile'?['tension','apx-neg']:['nuance','apx-mix'];
+ const rows=sig.slice(0,5).map(x=>{const pp=pol(x);return `<li><span class="apx-tag ${pp[1]}">${pp[0]}</span><span><b>${esc(x.label||'Influence du jour')}</b>${x.domainLabel?`<small>${esc(x.domainLabel)}</small>`:''}</span></li>`;}).join('');
+ const resume=`Le ${esc(when)} réunit ${pos.length} influence${pos.length>1?'s':''} favorable${pos.length>1?'s':''}${neg.length?` et ${neg.length} point${neg.length>1?'s':''} de vigilance`:''}.${topDoms.length?` C’est surtout ${topDoms.length>1?'les domaines':'le domaine'} <b>${esc(topDoms.join(' et '))}</b> ${topDoms.length>1?'qui sont portés':'qui est porté'} : un bon moment pour avancer, proposer ou décider ${topDoms.length>1?'dans ces domaines':'dans ce domaine'}.`:''}`;
+ const prem=typeof premium==='function'?premium():true;
+ box.innerHTML=`<p class="apx-nd-txt">${resume}</p><ul class="apx-nd-list">${rows}</ul>${prem?`<button type="button" class="apx-cta" id="apx-next-read">Lire la prévision détaillée du ${esc(fmtDate(b.date,{day:'numeric',month:'long'}))}</button>`:`<p class="apx-nd-lock">✦ La lecture détaillée d’une date à venir fait partie de Premium.</p>`}`;
+ const rd=document.getElementById('apx-next-read');if(rd)rd.onclick=()=>{apxTargetDate=b.date;apxTodayStep='period';apxTodayTries=0;route('forecast');setTimeout(apxTodayFlow,120);};
+ box.scrollIntoView({behavior:'smooth',block:'nearest'});}
+let apxTargetDate='';
 /* Prévisions unifiées (30/11/2026) : « Mon avenir » est fusionné dans « Prévisions ».
    Un seul espace, trois onglets : Prévisions · Le bon moment · Calendrier. */
 function apxTabs(){const r=state.route;if(!['forecast','timing','calendar'].includes(r))return;const page=document.getElementById('ap-page');if(!page||page.querySelector(':scope>.apx-tabs'))return;const nav=document.createElement('nav');nav.className='apx-tabs';nav.setAttribute('aria-label','Prévisions');nav.innerHTML=[['forecast','☽','Prévisions'],['timing','◴','Le bon moment'],['calendar','▦','Calendrier']].map(t=>`<button type="button" data-apx-r="${t[0]}" class="${t[0]===r?'active':''}" ${t[0]===r?'aria-current="page"':''}><i>${t[1]}</i>${t[2]}</button>`).join('');page.prepend(nav);nav.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(b.dataset.apxR!==state.route)route(b.dataset.apxR);});}
@@ -104,8 +123,10 @@ function apxTabs(){const r=state.route;if(!['forecast','timing','calendar'].incl
 let apxTodayStep='';let apxTodayTries=0;
 function apxTodayFlow(){if(!apxTodayStep)return;if(state.route!=='forecast'||++apxTodayTries>60){apxTodayStep='';apxTodayTries=0;return;}
  const page=document.getElementById('ap-page');if(!page)return;
- if(apxTodayStep==='period'){const b=page.querySelector('.ap-period-choice[data-per="jour"]');if(!b)return;if(!b.classList.contains('active')){b.click();}apxTodayStep='run';setTimeout(apxTodayFlow,250);return;}
- if(apxTodayStep==='run'){const act=page.querySelector('.ap-period-choice[data-per="jour"].active');const run=page.querySelector('#ap-run-forecast');if(!act||!run){setTimeout(apxTodayFlow,200);return;}apxTodayStep='';apxTodayTries=0;run.click();setTimeout(()=>{const res=page.querySelector('#ap-forecast-result,.ap-forecast-result,.ap-report');(res||run).scrollIntoView({behavior:'smooth',block:'start'});},400);}}
+ const per=apxTargetDate?'date':'jour';
+ if(apxTodayStep==='period'){const b=page.querySelector('.ap-period-choice[data-per="'+per+'"]');if(!b)return;if(!b.classList.contains('active')){b.click();}apxTodayStep=apxTargetDate?'setdate':'run';setTimeout(apxTodayFlow,250);return;}
+ if(apxTodayStep==='setdate'){const di=page.querySelector('#ap-forecast-date');if(!di){setTimeout(apxTodayFlow,200);return;}if(di.value!==apxTargetDate){di.value=apxTargetDate;di.dispatchEvent(new Event('change',{bubbles:true}));}apxTodayStep='run';setTimeout(apxTodayFlow,300);return;}
+ if(apxTodayStep==='run'){const act=page.querySelector('.ap-period-choice[data-per="'+per+'"].active');const run=page.querySelector('#ap-run-forecast');const di=page.querySelector('#ap-forecast-date');if(!act||!run||(apxTargetDate&&(!di||di.value!==apxTargetDate))){setTimeout(apxTodayFlow,200);return;}apxTodayStep='';apxTodayTries=0;apxTargetDate='';run.click();setTimeout(()=>{const res=page.querySelector('#ap-forecast-result,.ap-forecast-result,.ap-report');(res||run).scrollIntoView({behavior:'smooth',block:'start'});},400);}}
 /* Profils : quand le formulaire s'ouvre, on l'amène à l'écran et on place le curseur sur le prénom.
    « Plus » : accès direct à Relations et Portrait enfant, absents de la barre du bas. */
 let apxFormSeen=false;
