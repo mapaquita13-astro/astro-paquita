@@ -201,3 +201,19 @@ html body #ap-final-root .apx-adv summary{cursor:pointer;font:600 13.5px Inter,L
 html body #ap-final-root .apx-adv summary::before{content:'▸ ';color:#b9975a}
 html body #ap-final-root .apx-adv[open] summary::before{content:'▾ '}
 html body #ap-final-root .apx-adv summary small{display:block;font-weight:400;color:#7a6a5e;margin-top:2px}
+/* --- Lecture des prévisions : mise en page éditoriale --- */
+html body.ap-final-active #ap-final-root .ap-report,html body #ap-final-root .ap-report{background:transparent!important;border:0!important;box-shadow:none!important;padding:4px 2px!important;margin:0!important;max-width:680px;color:#3b2a3d!important;font:400 16px/1.68 Inter,Lato,system-ui,sans-serif!important}
+html body #ap-final-root .ap-card:has(>.ap-report),html body #ap-final-root #ap-forecast-result{padding:22px 20px!important}
+html body #ap-final-root .ap-report h1{font:600 27px/1.15 'Cormorant Garamond',Georgia,serif!important;color:#2a1535!important;letter-spacing:0!important;text-transform:none!important;margin:0 0 6px!important}
+html body #ap-final-root .ap-report h2{font:700 12.5px/1.4 Inter,Lato,sans-serif!important;letter-spacing:1.2px!important;text-transform:uppercase!important;color:#8a5a2b!important;margin:28px 0 10px!important;padding-top:18px!important;border-top:1px solid rgba(138,90,43,.22)!important}
+html body #ap-final-root .ap-report h1+h2,html body #ap-final-root .ap-report>h2:first-child{border-top:0!important;padding-top:4px!important;margin-top:14px!important}
+html body #ap-final-root .ap-report h3{font:600 21px/1.2 'Cormorant Garamond',Georgia,serif!important;color:#2a1535!important;margin:18px 0 6px!important;text-transform:none!important}
+html body #ap-final-root .ap-report h4{font:700 14px/1.4 Inter,Lato,sans-serif!important;color:#2a1535!important;margin:14px 0 4px!important}
+html body #ap-final-root .ap-report p{margin:0 0 12px!important;color:#3b2a3d!important;font-size:16px!important}
+html body #ap-final-root .ap-report strong,html body #ap-final-root .ap-report b{color:#2a1535!important;font-weight:700}
+html body #ap-final-root .ap-report em{color:#6b3a62}
+html body #ap-final-root .ap-report ul,html body #ap-final-root .ap-report ol{padding-left:0!important;margin:6px 0 14px!important;list-style:none!important}
+html body #ap-final-root .ap-report li{position:relative;padding-left:20px;margin:0 0 8px!important;font-size:16px;line-height:1.6}
+html body #ap-final-root .ap-report li::before{content:'✦';position:absolute;left:0;top:1px;color:#b9975a;font-size:12px}
+html body #ap-final-root .ap-report blockquote{margin:14px 0!important;padding:12px 16px!important;border:0!important;border-radius:14px;background:#efe3cf;color:#4a3523;font-style:italic}
+html body #ap-final-root .ap-report hr{border:0;border-top:1px solid rgba(138,90,43,.22);margin:22px 0}
