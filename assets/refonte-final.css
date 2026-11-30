@@ -149,3 +149,36 @@ html body.ap-final-active #ap-final-root .ap-content>section>.ap-subtitle{color:
 /* --- Roue natale professionnelle --- */
 html body #ap-final-root .ap-wheel-wrap{background:radial-gradient(circle,#2a1535 0,#1b0f24 70%)!important;border:1px solid rgba(227,200,143,.45)!important;border-radius:24px!important;padding:6px!important}
 html body #ap-final-root .ap-wheel.ap-wheel-pro{max-height:none!important;width:100%;height:auto;display:block}
+/* --- Accueil « Nuit dorée » (apx-*) --- */
+html body #ap-final-root .apx-home{max-width:720px;margin:0 auto;padding:6px 2px 24px;color:#f4ece0;font-family:Inter,Lato,system-ui,sans-serif}
+html body #ap-final-root .apx-hero{padding:18px 6px 4px}
+html body #ap-final-root .apx-date{font-size:13px;color:#cbb9c9}html body #ap-final-root .apx-date::first-letter{text-transform:uppercase}
+html body #ap-final-root .apx-h1{margin:6px 0 0;font:500 38px/1.04 'Cormorant Garamond',Georgia,serif!important;color:#f4ece0!important}
+html body #ap-final-root .apx-h1 em{color:#e3c88f;font-style:italic}
+html body #ap-final-root .apx-k{display:block;font-size:11px;letter-spacing:.8px;font-weight:700;color:#e3c88f}
+html body #ap-final-root .apx-energy{margin:18px 0 0;padding:16px;border-radius:24px;background:rgba(255,255,255,.06);border:1px solid rgba(227,200,143,.28);display:flex;gap:14px;align-items:center}
+html body #ap-final-root .apx-energy svg{flex:none}
+html body #ap-final-root .apx-energy h2{margin:3px 0 4px;font:600 21px/1.15 'Cormorant Garamond',Georgia,serif!important;color:#f4ece0!important}
+html body #ap-final-root .apx-energy p{margin:0;font-size:13.5px;line-height:1.45;color:#d8cad6}
+html body #ap-final-root .apx-empty .apx-cta{margin-top:12px}
+html body #ap-final-root .apx-bars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+html body #ap-final-root .apx-bar{background:#2a1a33;border-radius:16px;padding:10px 10px 12px}
+html body #ap-final-root .apx-bar small{font-size:11px;color:#cbb9c9}
+html body #ap-final-root .apx-track{height:5px;border-radius:3px;background:rgba(255,255,255,.1);margin-top:8px;overflow:hidden}
+html body #ap-final-root .apx-track i{display:block;height:5px;border-radius:3px}
+html body #ap-final-root .apx-bar b{display:block;font-size:12.5px;font-weight:600;margin-top:6px;color:#f4ece0}
+html body #ap-final-root .apx-next{width:100%;margin-top:12px;padding:14px 16px;border-radius:20px;border:0;background:#f4ece0;color:#2a1535;display:flex;align-items:center;gap:14px;text-align:left;cursor:pointer;font:inherit}
+html body #ap-final-root .apx-planet{width:46px;height:46px;border-radius:50%;background:#2a1535;color:#e3c88f;display:flex;align-items:center;justify-content:center;font:26px 'Cormorant Garamond',serif;flex:none}
+html body #ap-final-root .apx-next-txt{flex:1;min-width:0;display:flex;flex-direction:column}
+html body #ap-final-root .apx-next-txt small{color:#8a5a2b!important}
+html body #ap-final-root .apx-next-txt b{font:600 19px/1.15 'Cormorant Garamond',Georgia,serif;color:#2a1535}
+html body #ap-final-root .apx-next-txt span{font-size:12.5px;color:#5d4a5f}
+html body #ap-final-root .apx-chev{font-size:26px;color:#2a1535}
+html body #ap-final-root .apx-cta{display:block;width:100%;margin-top:12px;min-height:48px;border:0;border-radius:999px;background:#e3c88f;color:#2a1535;font:700 15px Inter,Lato,sans-serif;cursor:pointer;box-shadow:0 8px 22px rgba(227,200,143,.22)}
+html body #ap-final-root .apx-h3{margin:22px 6px 10px;font:600 22px 'Cormorant Garamond',Georgia,serif!important;color:#f4ece0!important}
+html body #ap-final-root .apx-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+html body #ap-final-root .apx-grid button{display:flex;align-items:center;gap:10px;min-height:52px;padding:10px 14px;border-radius:16px;border:1px solid rgba(227,200,143,.18);background:#2a1a33;color:#f4ece0;font:500 14px Inter,Lato,sans-serif;text-align:left;cursor:pointer}
+html body #ap-final-root .apx-grid i{font-style:normal;color:#e3c88f;font-size:18px;width:22px;text-align:center}
+html body #ap-final-root .apx-grid button:active,html body #ap-final-root .apx-next:active{transform:scale(.98)}
+html body #ap-final-root .apx-mantra{margin:22px 0 0;text-align:center;font:italic 500 17px/1.35 'Cormorant Garamond',Georgia,serif;color:#cbb9c9}
+@media(min-width:900px){html body #ap-final-root .apx-grid{grid-template-columns:repeat(4,minmax(0,1fr))}html body #ap-final-root .apx-h1{font-size:48px!important}}
