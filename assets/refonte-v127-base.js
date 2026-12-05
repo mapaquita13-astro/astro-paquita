@@ -61,7 +61,7 @@ function renderMaintenance(){document.getElementById('ap-page').outerHTML=`<div 
 /* Nouveaux écrans (05/12/2026) : accueil « Ton ciel du jour », menu à 5 onglets, lectures du jour. */
 function apnStyle(){if(document.getElementById('apn-style'))return;const st=document.createElement('style');st.id='apn-style';st.textContent=`
 .apn-home{padding-bottom:20px}
-.apn-hello{margin:4px 2px 14px}.apn-date{margin:0;font:700 13px Lato,Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#cdb8c8}
+.apn-hello{margin:4px 2px 14px}.apn-date{margin:0!important;font:700 13px Lato,Arial,sans-serif!important;letter-spacing:.08em;text-transform:uppercase;color:#cdb8c8}
 .apn-h1{margin:4px 0 0;font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;font-size:34px;line-height:1.1;color:#3e1438}
 .apn-sky{padding:22px 20px;border-radius:24px;background:linear-gradient(160deg,#4a1d43 0%,#2a1633 100%);border:1px solid rgba(229,201,132,.28);color:#f6edf3;box-shadow:0 18px 40px rgba(42,17,41,.18)}
 .apn-k{display:flex;align-items:center;gap:8px;color:#e5c984;font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:700}
@@ -101,15 +101,19 @@ const advice={positive:'Les configurations du jour vous soutiennent : avancez su
 const mot=v=>v>1.5?'Porteur':v>0.3?'Favorable':v<-1.5?'À ménager':v<-0.3?'Délicat':'Neutre';
 const energieMot=score>=70?'Haute':score>=55?'Bonne':score>=45?'Stable':score>=30?'Basse':'Fragile';
 const titreJour={positive:'Un ciel porteur',difficult:'Un ciel à apprivoiser',mixed:'Un ciel contrasté',calm:'Un ciel paisible'}[pol]||'Un ciel paisible';
-const conseil=top&&top.label?(top.label+(top.domainLabel?' · '+top.domainLabel:'')):advice;
+const sigs=(d&&d.signals)||[];const parDom={};sigs.forEach(x=>{const k=x.domainLabel||'';if(!k)return;parDom[k]=(parDom[k]||0)+(x.polarity==='positive'?1:x.polarity==='difficile'?-1:0)*Math.max(1,Math.min(8,x.force||1));});
+const domTri=Object.entries(parDom).sort((a,b)=>b[1]-a[1]);const fort=domTri.find(x=>x[1]>0),faible=domTri.slice().reverse().find(x=>x[1]<0);
+const conseil=fort&&faible?`journée favorable pour ${fort[0].toLowerCase()}, plus délicate pour ${faible[0].toLowerCase()}.`:fort?`journée favorable pour ${fort[0].toLowerCase()}.`:faible?`prends ton temps pour ${faible[0].toLowerCase()}.`:'pas d’influence marquée : un bon jour pour souffler.';
+const conseilTu={positive:'Les astres te soutiennent : avance sur ce qui compte pour toi.',difficult:'Journée plus exigeante : ralentis, vérifie, préserve ton énergie.',mixed:'Des appuis et des tensions : choisis tes priorités avec soin.',calm:'Peu d’influences marquées aujourd’hui : un bon jour pour souffler.'}[pol]||'';
+const luneMot=/Nouvelle/.test(phase)?'Nouvelle':/Pleine/.test(phase)?'Pleine':/croissante|Premier/.test(phase)?'Croissante':'Décroissante';
 const tiles=[['natal','◎','Mon portrait','Thème natal'],['timing','◴','Le bon moment','Fenêtre idéale'],['forecast','☽','Prévisions','Semaine, mois, année'],['calendar','▦','Calendrier','Jour par jour'],['relations','♡','Relations','Synastrie'],['child','☻','Portrait enfant','Pour un enfant']];
 const dateTxt=fmtDate(iso,{weekday:'long',day:'numeric',month:'long'});
 apnStyle();
 document.getElementById('ap-page').innerHTML=`<section class="apx-home apn-home">
-<div class="apn-hello"><h1 class="apn-date">${esc(dateTxt)} · ${esc(phase)}</h1></div>
+<div class="apn-hello"><p class="apn-date">${esc(dateTxt)}</p></div>
 ${ok?`<article class="apn-sky"><div class="apn-k"><span aria-hidden="true">☾</span> Ton ciel du jour</div>
-<h2 class="apn-sky-title">${esc(titreJour)}</h2><p class="apn-sky-txt">${esc(advice)}</p>
-<div class="apn-mini"><div><small>Énergie</small><b>${esc(energieMot)}</b></div><div><small>Lune</small><b>${esc(phase.replace(/^Lune /,'').replace(/^Premier |^Dernier /,'').replace(/^gibbeuse /,''))}</b></div><div><small>Amour</small><b>${esc(mot(dom.amour||0))}</b></div></div>
+<h2 class="apn-sky-title">${esc(titreJour)}</h2><p class="apn-sky-txt">${esc(conseilTu||advice)}</p>
+<div class="apn-mini"><div><small>Énergie</small><b>${esc(energieMot)}</b></div><div><small>Lune</small><b>${esc(luneMot)}</b></div><div><small>Amour</small><b>${esc(mot(dom.amour||0))}</b></div></div>
 <div class="apn-advice"><b>À retenir :</b> ${esc(conseil)}</div>
 <button class="apn-cta" id="apx-today-btn">Lire ma journée en détail</button>
 <div class="apn-quota" id="apn-quota" hidden></div></article>
@@ -124,7 +128,7 @@ const nx=document.getElementById('apx-next');if(nx)nx.onclick=()=>apxToggleNext(
 const cp=document.getElementById('apx-create-profile');if(cp)cp.onclick=()=>{apxOpenForm=true;route('profile');};
 const tb=document.getElementById('apx-today-btn');if(tb)tb.onclick=()=>{apxTargetDate='';apxTodayStep='period';route('forecast');setTimeout(apxTodayFlow,120);};
 if(ok){setTimeout(()=>{try{const el=document.getElementById('apx-next');if(!el)return;let best=null;for(let k=1;k<=21;k++){const dd=AstroTruth.addDays?AstroTruth.addDays(now,k):new Date(now.getTime()+k*864e5);const r=AstroTruth.day(dd instanceof Date?dd:new Date(dd),'all');const sig=r.signals||[];const sc=sig.reduce((n,s)=>n+(s.polarity==='positive'?1:s.polarity==='difficile'?-1:0)*Math.max(1,Math.min(8,s.force||1)),0);if(!best||sc>best.sc)best={sc,date:r.date,signals:sig,top:sig.filter(s=>s.polarity==='positive').sort((a,b)=>(b.force||0)-(a.force||0))[0]};}
- if(best&&best.sc>0){apxBest=best;el.querySelector('b').textContent=(best.top&&best.top.label)||'Journée favorable';el.querySelector('.apx-next-txt>small').textContent='PROCHAIN TEMPS FORT · '+fmtDate(best.date,{day:'numeric',month:'short'}).toUpperCase();el.querySelector('.apx-next-txt>span').textContent=best.top&&best.top.domainLabel?'Domaine : '+best.top.domainLabel:'Une fenêtre à saisir';}
+ if(best&&best.sc>0){apxBest=best;el.querySelector('b').textContent=best.top&&best.top.domainLabel?('Belle journée : '+best.top.domainLabel.toLowerCase()):'Journée favorable';el.querySelector('.apx-next-txt>small').textContent='PROCHAIN TEMPS FORT · '+fmtDate(best.date,{day:'numeric',month:'short'}).toUpperCase();el.querySelector('.apx-next-txt>span').textContent='Touche pour voir pourquoi';}
  else{el.querySelector('b').textContent='Pas de pic marqué sur 3 semaines';el.querySelector('.apx-next-txt>span').textContent='Explorez Le bon moment pour un objectif précis';}}catch(e){}},60);}
 }
 /* « Prochain temps fort » : explication sur place (influences du jour, domaines), puis lecture détaillée de la date. */
@@ -138,7 +142,7 @@ function apxToggleNext(){const btn=document.getElementById('apx-next'),box=docum
  const topDoms=Object.entries(doms).sort((a,c)=>c[1]-a[1]).slice(0,2).map(x=>x[0]);
  const when=fmtDate(b.date,{weekday:'long',day:'numeric',month:'long'});
  const pol=x=>x.polarity==='positive'?['soutien','apx-pos']:x.polarity==='difficile'?['tension','apx-neg']:['nuance','apx-mix'];
- const rows=sig.slice(0,5).map(x=>{const pp=pol(x);return `<li><span class="apx-tag ${pp[1]}">${pp[0]}</span><span><b>${esc(x.label||'Influence du jour')}</b>${x.domainLabel?`<small>${esc(x.domainLabel)}</small>`:''}</span></li>`;}).join('');
+ const rows=sig.slice(0,5).map(x=>{const pp=pol(x);return `<li><span class="apx-tag ${pp[1]}">${pp[0]}</span><span><b>${esc(x.domainLabel||'Influence du jour')}</b><small>${esc(x.label||'')}</small></span></li>`;}).join('');
  const resume=`Le ${esc(when)} réunit ${pos.length} influence${pos.length>1?'s':''} favorable${pos.length>1?'s':''}${neg.length?` et ${neg.length} point${neg.length>1?'s':''} de vigilance`:''}.${topDoms.length?` C’est surtout ${topDoms.length>1?'les domaines':'le domaine'} <b>${esc(topDoms.join(' et '))}</b> ${topDoms.length>1?'qui sont portés':'qui est porté'} : un bon moment pour avancer, proposer ou décider ${topDoms.length>1?'dans ces domaines':'dans ce domaine'}.`:''}`;
  const prem=typeof premium==='function'?premium():true;
  box.innerHTML=`<p class="apx-nd-txt">${resume}</p><ul class="apx-nd-list">${rows}</ul>${prem?`<button type="button" class="apx-cta" id="apx-next-read">Lire la prévision détaillée du ${esc(fmtDate(b.date,{day:'numeric',month:'long'}))}</button>`:`<p class="apx-nd-lock">✦ La lecture détaillée d’une date à venir fait partie de Premium.</p>`}`;

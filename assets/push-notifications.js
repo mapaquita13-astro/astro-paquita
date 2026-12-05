@@ -16,9 +16,9 @@ async function enregistrement(){return nav.serviceWorker.register('/sw.js',{scop
 async function abonnementActuel(){try{const reg=await nav.serviceWorker.getRegistration('/');return reg?await reg.pushManager.getSubscription():null;}catch(e){return null;}}
 async function api(path,body){const r=await fetch(API+path,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token()},body:JSON.stringify(body||{})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.erreur||('Erreur '+r.status));return d;}
 async function activer(){
-  if(top.Notification.permission==='denied')throw new Error('Le navigateur bloque les notifications pour ce site. Touche le cadenas à côté de l’adresse → Autorisations → Notifications → Autoriser, puis réessaie. Vérifie aussi dans les réglages Android que ton navigateur a le droit d’envoyer des notifications.');
+  if(top.Notification.permission==='denied')throw new Error('BLOQUE');
   const perm=await top.Notification.requestPermission();
-  if(perm!=='granted')throw new Error('Le navigateur bloque les notifications pour ce site. Touche le cadenas à côté de l’adresse → Autorisations → Notifications → Autoriser, puis réessaie. Vérifie aussi dans les réglages Android que ton navigateur a le droit d’envoyer des notifications.');
+  if(perm!=='granted')throw new Error(perm==='denied'?'BLOQUE':'REFUSE');
   const reg=await enregistrement();await nav.serviceWorker.ready;
   const {publicKey}=await (await fetch(API+'/api/push/public-key',{cache:'no-store'})).json();
   let sub=await reg.pushManager.getSubscription();
@@ -26,6 +26,16 @@ async function activer(){
   await api('/api/me/push/subscribe',{subscription:sub.toJSON()});
 }
 async function desactiver(){const sub=await abonnementActuel();if(sub){try{await api('/api/me/push/unsubscribe',{endpoint:sub.endpoint});}catch(e){}await sub.unsubscribe();}}
+
+const AIDE='<ol style="margin:6px 0 0;padding-left:18px;line-height:1.5"><li>Touche le cadenas à gauche de l’adresse.</li><li>Autorisations → Notifications → Autoriser.</li><li>Recharge la page et réessaie.</li></ol>';
+function afficherErreur(zone,e){
+  const code=e&&e.message;
+  if(code==='REFUSE'){zone.innerHTML='Notifications non autorisées.';return;}
+  if(code!=='BLOQUE'){zone.textContent=(e&&e.message)||'Action impossible.';return;}
+  zone.innerHTML='<span style="display:flex;justify-content:space-between;gap:10px;align-items:center"><span>Ton navigateur bloque les notifications. <a href="#" data-aide style="color:inherit;font-weight:700;text-decoration:underline">Comment faire ?</a></span><button type="button" data-fermer aria-label="Fermer" style="flex:0 0 32px;height:32px;border:0;border-radius:50%;background:rgba(127,127,127,.18);color:inherit;font-size:16px;cursor:pointer">✕</button></span><div data-detail hidden style="font-size:13px"></div>';
+  zone.querySelector('[data-aide]').onclick=ev=>{ev.preventDefault();const d=zone.querySelector('[data-detail]');d.innerHTML=AIDE;d.hidden=!d.hidden;};
+  zone.querySelector('[data-fermer]').onclick=()=>{zone.innerHTML='';};
+}
 async function rendre(box){
   const msg=t=>{box.querySelector('.ap-push-msg').textContent=t||'';};
   let html='';
@@ -48,7 +58,7 @@ async function rendre(box){
       if(a==='on'){await activer();await rendre(box);msg('Notification activée.');return;}
       if(a==='off'){await desactiver();await rendre(box);msg('Notification désactivée sur cet appareil.');return;}
       if(a==='test'){await api('/api/me/push/test');msg('Test envoyé : la notification doit arriver dans quelques secondes.');}
-    }catch(e){msg(e.message||'Action impossible.');}
+    }catch(e){afficherErreur(box.querySelector('.ap-push-msg'),e);}
     finally{b.disabled=false;}
   });
 }
@@ -75,7 +85,7 @@ function injecter(){
       box.style.display='block';
       box.innerHTML='<p style="margin:0 0 10px"><b>🔔 Ton ciel du jour chaque matin</b><br><span style="font-size:14px;opacity:.85">Un rappel vers 8h30 quand ta lecture du jour est prête.</span></p><div class="ap-actions"><button class="ap-btn ap-btn-primary" data-h="on">Activer</button><button class="ap-btn ap-btn-outline" data-h="non">Plus tard</button></div><p class="ap-push-msg" style="font-size:13px;margin:8px 0 0"></p>';
       box.querySelector('[data-h=non]').onclick=()=>{try{localStorage.setItem('ap-push-home-masque','1');}catch(e){}box.remove();};
-      box.querySelector('[data-h=on]').onclick=async(ev)=>{ev.target.disabled=true;try{await activer();box.innerHTML='<p style="margin:0">🔔 Notification activée : à demain matin !</p>';setTimeout(()=>box.remove(),4000);}catch(e){box.querySelector('.ap-push-msg').textContent=e.message||'Activation impossible.';ev.target.disabled=false;}};
+      box.querySelector('[data-h=on]').onclick=async(ev)=>{ev.target.disabled=true;try{await activer();box.innerHTML='<p style="margin:0">🔔 Notification activée : à demain matin !</p>';setTimeout(()=>box.remove(),4000);}catch(e){afficherErreur(box.querySelector('.ap-push-msg'),e);ev.target.disabled=false;}};
     }).catch(()=>box.remove());
   }
 }
