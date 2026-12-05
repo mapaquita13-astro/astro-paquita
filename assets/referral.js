@@ -28,16 +28,16 @@ async function partager(d,box){
 }
 function carte(page){
   if(document.getElementById('ap-ref-card'))return;
-  const box=document.createElement('div');box.id='ap-ref-card';box.className='ap-card';
-  box.style.cssText='margin:0 0 16px;padding:16px;border-radius:16px';
+  const box=document.createElement('div');box.id='ap-ref-card';box.className='apn-card';
+  box.style.cssText='margin:0 0 14px;padding:16px 18px;border-radius:18px;background:#2a1633;border:1px solid rgba(255,246,223,.10);color:#f1e4ee';
   const apres=document.getElementById('ap-push-card');
   if(apres)apres.insertAdjacentElement('afterend',box);else page.insertAdjacentElement('afterbegin',box);
-  box.innerHTML='<h3 style="margin:0 0 6px">Parrainage</h3><p style="margin:0">Chargement…</p>';
+  box.innerHTML='<h3 style="margin:0 0 6px;font-family:Cormorant Garamond,Georgia,serif;font-size:22px;font-weight:600;color:#fff6df">🎁 Parrainage</h3><p style="margin:0">Chargement…</p>';
   charger().then(d=>{
     if(!d||!d.code){box.remove();return;}
-    box.innerHTML='<h3 style="margin:0 0 6px">Parrainage</h3>'
+    box.innerHTML='<h3 style="margin:0 0 6px;font-family:Cormorant Garamond,Georgia,serif;font-size:22px;font-weight:600;color:#fff6df">🎁 Parrainage</h3>'
       +'<p style="margin:0 0 10px">Offre <b>'+d.jours+' jours Premium</b> à une personne qui s’inscrit avec ton lien, et reçois-en '+d.jours+' toi aussi.</p>'
-      +'<p style="margin:0 0 10px;font-size:14px">Ton code : <b style="letter-spacing:.06em">'+esc(d.code)+'</b>'
+      +'<p style="margin:0 0 10px;font-size:14px">Ton code : <b style="letter-spacing:.06em;color:#f4dfaa">'+esc(d.code)+'</b>'
       +(d.filleuls?' · '+d.filleuls+' filleul'+(d.filleuls>1?'s':'')+(d.jours_gagnes?' · '+d.jours_gagnes+' jours gagnés':''):'')+'</p>'
       +'<div class="ap-actions"><button class="ap-btn ap-btn-primary" data-ref="share">Partager mon lien</button></div>'
       +'<p class="ap-ref-msg" style="font-size:13px;margin:8px 0 0;overflow-wrap:anywhere"></p>';
@@ -59,7 +59,7 @@ function confirmation(page){
   if(!ok||document.getElementById('ap-ref-ok'))return;
   let d={};try{d=JSON.parse(ok);}catch(e){}
   try{localStorage.removeItem('ap-parrainage-ok');}catch(e){}
-  const n=document.createElement('div');n.id='ap-ref-ok';n.className='ap-card';
+  const n=document.createElement('div');n.id='ap-ref-ok';n.className='apn-card';
   n.style.cssText='margin:0 0 14px;padding:14px 16px;border-radius:16px';
   n.innerHTML='🎁 <b>'+(Number(d.jours)||7)+' jours Premium offerts</b>'+(d.parrain?' grâce à '+esc(d.parrain):'')+'. Bonne découverte !';
   page.insertAdjacentElement('afterbegin',n);

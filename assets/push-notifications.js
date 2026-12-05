@@ -50,7 +50,7 @@ async function rendre(box){
       ?'<p>🔔 Activée sur cet appareil : chaque matin vers 8h30.</p><div class="ap-actions"><button class="ap-btn ap-btn-outline" data-push="test">Envoyer un test</button><button class="ap-btn ap-btn-outline" data-push="off">Désactiver</button></div>'
       :'<p>Reçois chaque matin vers 8h30 un rappel « Ton ciel du jour est prêt ».</p><div class="ap-actions"><button class="ap-btn ap-btn-primary" data-push="on">🔔 Activer la notification du jour</button></div>';
   }
-  box.innerHTML='<h3 style="margin:0 0 6px">Notification du jour</h3>'+html+'<p class="ap-push-msg" style="font-size:13px;opacity:.85;margin:8px 0 0"></p>';
+  box.innerHTML='<h3 style="margin:0 0 6px;font-family:Cormorant Garamond,Georgia,serif;font-size:22px;font-weight:600;color:#fff6df">🔔 Notification du jour</h3>'+html+'<p class="ap-push-msg" style="font-size:13px;opacity:.85;margin:8px 0 0"></p>';
   box.querySelectorAll('[data-push]').forEach(b=>b.onclick=async()=>{
     b.disabled=true;
     try{
@@ -67,8 +67,8 @@ function injecter(){
   const page=document.getElementById('ap-page');if(!page)return;
   // Page Profil (onglet « Plus ») : encart en haut de la page.
   if(document.getElementById('ap-profile-account')&&!document.getElementById('ap-push-card')){
-    const box=document.createElement('div');box.id='ap-push-card';box.className='ap-card';
-    box.style.cssText='margin:0 0 16px;padding:16px;border-radius:16px';
+    const box=document.createElement('div');box.id='ap-push-card';box.className='apn-card';
+    box.style.cssText='margin:0 0 14px;padding:16px 18px;border-radius:18px;background:#2a1633;border:1px solid rgba(255,246,223,.10);color:#f1e4ee';
     page.insertAdjacentElement('afterbegin',box);
     rendre(box).catch(()=>{box.remove();});
   }
@@ -77,8 +77,8 @@ function injecter(){
   if(hero&&!document.getElementById('ap-push-home')&&supporte()){
     let masque=false;try{masque=localStorage.getItem('ap-push-home-masque')==='1';}catch(e){}
     if(masque||top.Notification.permission==='denied')return;
-    const box=document.createElement('div');box.id='ap-push-home';box.className='ap-card';
-    box.style.cssText='margin:14px 0;padding:14px 16px;border-radius:16px;display:none';
+    const box=document.createElement('div');box.id='ap-push-home';box.className='apn-card';
+    box.style.cssText='margin:14px 0;padding:14px 16px;border-radius:18px;display:none;background:#2a1633;border:1px solid rgba(255,246,223,.10);color:#f1e4ee';
     hero.insertAdjacentElement('afterend',box);
     abonnementActuel().then(sub=>{
       if(sub&&top.Notification.permission==='granted'){box.remove();return;}
