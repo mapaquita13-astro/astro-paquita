@@ -1,0 +1,5 @@
+
+/* V100 — bouton Profil indépendant et prioritaire sur mobile */
+#v100-profile-btn{position:relative!important;z-index:3!important;pointer-events:auto!important;touch-action:manipulation!important;-webkit-tap-highlight-color:transparent}
+#v98-profile-modal.v100-open{display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+@media(max-width:700px){#v100-profile-btn{flex:0 0 40px!important}}

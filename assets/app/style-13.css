@@ -1,0 +1,13 @@
+
+/* V101 — afficher le début du prénom dans le bouton rond Profil en haut */
+@media(max-width:700px){
+  #v100-profile-btn{
+    width:46px!important;min-width:46px!important;height:46px!important;padding:0 4px!important;
+    border-radius:50%!important;font-size:.62rem!important;line-height:1.05!important;
+    display:flex!important;align-items:center!important;justify-content:center!important;
+    text-align:center!important;white-space:normal!important;overflow:hidden!important;
+    word-break:break-word!important;color:#4b1744!important;background:#fff9f1!important;
+    border:1px solid #e1c48a!important;font-weight:800!important;
+  }
+  #v100-profile-btn:before{content:none!important;display:none!important}
+}

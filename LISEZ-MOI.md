@@ -30,3 +30,17 @@ Si tu as déjà un service Render pour le backend, tu peux servir ces fichiers s
 
 ## Prochaine amélioration possible
 Les icônes actuelles sont générées à partir du logo existant (agrandi). Si tu as un logo carré haute résolution (idéalement 512×512 ou plus), je peux régénérer des icônes plus nettes.
+
+## Organisation du code de app-v121.html (05/12/2026)
+
+Les blocs `<style>` et `<script>` qui étaient écrits directement dans `app-v121.html`
+sont maintenant des fichiers séparés dans `assets/app/` (même contenu, même ordre) :
+`style-tete.css`, `script-01.js` … `script-11.js`, `style-12.css` … `style-16.css`.
+
+**Après toute modification d'un fichier de `assets/app/`, lancer :**
+
+    python3 tools/versionner.py
+
+Ce script met à jour l'empreinte `?v=…` de chaque fichier dans `app-v121.html`.
+Le service worker garde ces fichiers en mémoire tant que leur empreinte ne change
+pas : sans ce script, les visiteurs garderaient l'ancienne version.
