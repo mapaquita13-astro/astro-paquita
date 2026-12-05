@@ -15,6 +15,7 @@ add('Accueil','Home','Inicio','الرئيسية');
 add('Portrait','Portrait','Retrato','الخريطة');
 add('Avenir','Future','Futuro','المستقبل');
 add('Plus','More','Más','المزيد');
+add('Compte','Account','Cuenta','الحساب');
 add('Mon compte','My account','Mi cuenta','حسابي');
 add('Compte gratuit','Free account','Cuenta gratuita','حساب مجاني');
 add('Premium','Premium','Premium','بريميوم');
