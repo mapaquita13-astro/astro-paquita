@@ -5,7 +5,7 @@
 'use strict';
 if(window.__AP_V161_BOOTSTRAP__)return;
 window.__AP_V161_BOOTSTRAP__=true;
-const VER='20261205-nuit-doree-v235';
+const VER='20261205-nuit-doree-v236';
 let attempts=0;
 // Téléchargement en parallèle dès le départ : les scripts restent exécutés un par un
 // dans le même ordre, mais on n'attend plus chaque fichier avant de demander le suivant.

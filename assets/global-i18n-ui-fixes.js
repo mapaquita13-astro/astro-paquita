@@ -31,7 +31,7 @@ function fixRelationPeriods(l){const s=document.getElementById('ap-rel-forecast-
 function fixDynamic(l){
   const root=document.getElementById('ap-final-root')||document.body;if(!root)return;
   const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const nodes=[];while(w.nextNode())nodes.push(w.currentNode);
-  nodes.forEach(n=>{const p=n.parentElement;if(!p||p.closest('script,style,textarea,.ap-report,.rapport-texte'))return;let s=n.nodeValue,t=s.trim();if(!t)return;let x=months(t,l);
+  nodes.forEach(n=>{const p=n.parentElement;if(!p||p.closest('script,style,textarea,.ap-report,.rapport-texte,.apn-planetes'))return;let s=n.nodeValue,t=s.trim();if(!t)return;let x=months(t,l);
     let m=x.match(/^du\s+(.+?)\s+au\s+(.+)$/i);if(m&&l!=='fr')x=T[l].from+' '+m[1]+' '+T[l].to+' '+m[2];
     m=x.match(/^Point culminant autour du\s+(.+?)(\s+·.*)?$/i);if(m&&l!=='fr')x=T[l].peak+' '+m[1]+(m[2]||'');
     m=x.match(/^Bonjour\s+(.+?)\s*✧$/i);if(m&&l!=='fr')x=(l==='en'?'Hello ':l==='es'?'Hola ':'مرحباً ')+m[1]+' ✧';
