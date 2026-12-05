@@ -66,11 +66,11 @@ function injecter(){
   if(!token())return;
   const page=document.getElementById('ap-page');if(!page)return;
   // Page Profil (onglet « Plus ») : encart en haut de la page.
-  if(document.getElementById('ap-profile-account')&&!document.getElementById('ap-push-card')){
+  if(document.getElementById('apn-compte')&&!document.getElementById('ap-push-card')){
     const box=document.createElement('div');box.id='ap-push-card';box.className='apn-card';
     box.style.cssText='margin:0 0 14px;padding:16px 18px;border-radius:18px;background:#2a1633;border:1px solid rgba(255,246,223,.10);color:#f1e4ee';
-    page.insertAdjacentElement('afterbegin',box);
-    rendre(box).catch(()=>{box.remove();});
+    (document.getElementById('apn-compte')||page).insertAdjacentElement('afterbegin',box);
+    rendre(box).catch(()=>{box.innerHTML='';box.style.display='none';});
   }
   // Accueil : bandeau tant que la notification n'est pas activée (masquable).
   const hero=page.querySelector('.apx-home > .apx-hero');

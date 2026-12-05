@@ -26,15 +26,16 @@ async function partager(d,box){
   try{await navigator.clipboard.writeText(texte+' '+d.lien);msg.textContent='Lien copié : colle-le dans un message.';}
   catch(e){msg.textContent='Ton lien : '+d.lien;}
 }
+let indisponible=false;
 function carte(page){
-  if(document.getElementById('ap-ref-card'))return;
+  if(indisponible||document.getElementById('ap-ref-card'))return;
   const box=document.createElement('div');box.id='ap-ref-card';box.className='apn-card';
   box.style.cssText='margin:0 0 14px;padding:16px 18px;border-radius:18px;background:#2a1633;border:1px solid rgba(255,246,223,.10);color:#f1e4ee';
   const apres=document.getElementById('ap-push-card');
-  if(apres)apres.insertAdjacentElement('afterend',box);else page.insertAdjacentElement('afterbegin',box);
+  if(apres)apres.insertAdjacentElement('afterend',box);else (document.getElementById('apn-compte')||page).insertAdjacentElement('beforeend',box);
   box.innerHTML='<h3 style="margin:0 0 6px;font-family:Cormorant Garamond,Georgia,serif;font-size:22px;font-weight:600;color:#fff6df">🎁 Parrainage</h3><p style="margin:0">Chargement…</p>';
   charger().then(d=>{
-    if(!d||!d.code){box.remove();return;}
+    if(!d||!d.code){indisponible=true;box.remove();return;}
     box.innerHTML='<h3 style="margin:0 0 6px;font-family:Cormorant Garamond,Georgia,serif;font-size:22px;font-weight:600;color:#fff6df">🎁 Parrainage</h3>'
       +'<p style="margin:0 0 10px">Offre <b>'+d.jours+' jours Premium</b> à une personne qui s’inscrit avec ton lien, et reçois-en '+d.jours+' toi aussi.</p>'
       +'<p style="margin:0 0 10px;font-size:14px">Ton code : <b style="letter-spacing:.06em;color:#f4dfaa">'+esc(d.code)+'</b>'
@@ -70,7 +71,7 @@ function verifier(){
   if(!token())return;
   const page=document.getElementById('ap-page');if(!page)return;
   confirmation(page);
-  if(document.getElementById('ap-profile-account'))carte(page);
+  if(document.getElementById('apn-compte'))carte(page);
 }
 new MutationObserver(verifier).observe(document.documentElement,{childList:true,subtree:true});
 verifier();
