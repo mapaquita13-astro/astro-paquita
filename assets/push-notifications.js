@@ -16,8 +16,9 @@ async function enregistrement(){return nav.serviceWorker.register('/sw.js',{scop
 async function abonnementActuel(){try{const reg=await nav.serviceWorker.getRegistration('/');return reg?await reg.pushManager.getSubscription():null;}catch(e){return null;}}
 async function api(path,body){const r=await fetch(API+path,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token()},body:JSON.stringify(body||{})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.erreur||('Erreur '+r.status));return d;}
 async function activer(){
+  if(top.Notification.permission==='denied')throw new Error('Le navigateur bloque les notifications pour ce site. Touche le cadenas à côté de l’adresse → Autorisations → Notifications → Autoriser, puis réessaie. Vérifie aussi dans les réglages Android que ton navigateur a le droit d’envoyer des notifications.');
   const perm=await top.Notification.requestPermission();
-  if(perm!=='granted')throw new Error('Notifications refusées. Autorise-les dans les réglages du navigateur pour ce site.');
+  if(perm!=='granted')throw new Error('Le navigateur bloque les notifications pour ce site. Touche le cadenas à côté de l’adresse → Autorisations → Notifications → Autoriser, puis réessaie. Vérifie aussi dans les réglages Android que ton navigateur a le droit d’envoyer des notifications.');
   const reg=await enregistrement();await nav.serviceWorker.ready;
   const {publicKey}=await (await fetch(API+'/api/push/public-key',{cache:'no-store'})).json();
   let sub=await reg.pushManager.getSubscription();
