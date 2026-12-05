@@ -1,81 +1,40 @@
-/* Astro Paquita — service worker de production
-   - Pages HTML : réseau d'abord (toujours la dernière version), copie en cache pour le hors-ligne.
-   - Scripts, styles, images, polices : cache puis mise à jour en arrière-plan.
-   - Appels API (backend) et requêtes non-GET : jamais mis en cache.
-   - Changer VERSION à chaque déploiement purge les anciens caches. */
-const VERSION = 'astro-paquita-prod-20261129-theme';
-const CACHE = 'ap-' + VERSION;
-const SHELL = [
-  './',
-  './index.html',
-  './app-v121.html',
-  './manifest.json',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
-  './offline.html'
-];
+/* Astro Paquita — service worker des notifications.
+   Il ne met rien en cache et n'intercepte aucune requête : le site se charge
+   toujours depuis le réseau (les anciennes versions étaient servies en cache).
+   Il sert uniquement à afficher la notification du jour et à ouvrir le site. */
+const VERSION = 'astro-paquita-push-20261205';
 
-self.addEventListener('install', event => {
-  event.waitUntil((async () => {
-    const cache = await caches.open(CACHE);
-    await Promise.allSettled(SHELL.map(u => cache.add(new Request(u, { cache: 'reload' }))));
-    await self.skipWaiting();
-  })());
-});
+self.addEventListener('install', () => self.skipWaiting());
 
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
-    for (const name of await caches.keys()) {
-      if (name !== CACHE) await caches.delete(name);
-    }
+    // Purge des caches laissés par les anciennes versions du service worker.
+    try { for (const k of await caches.keys()) await caches.delete(k); } catch (e) {}
     await self.clients.claim();
   })());
 });
 
-self.addEventListener('fetch', event => {
-  const req = event.request;
-  if (req.method !== 'GET') return;
-  const url = new URL(req.url);
-
-  // Backend, Stripe, IA : toujours en direct, jamais en cache.
-  if (url.origin !== self.location.origin && !/cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|fonts\.(googleapis|gstatic)\.com/.test(url.host)) return;
-  if (url.pathname.startsWith('/api/')) return;
-
-  // Pages : réseau d'abord.
-  if (req.mode === 'navigate' || req.destination === 'document') {
-    event.respondWith((async () => {
-      try {
-        const fresh = await fetch(req, { cache: 'no-store' });
-        const cache = await caches.open(CACHE);
-        cache.put(url.origin + url.pathname, fresh.clone());
-        return fresh;
-      } catch (e) {
-        return (await caches.match(url.origin + url.pathname)) ||
-               (await caches.match('./app-v121.html')) ||
-               (await caches.match('./offline.html'));
-      }
-    })());
-    return;
-  }
-
-  // Ressources : cache puis mise à jour en arrière-plan.
-  event.respondWith((async () => {
-    const cache = await caches.open(CACHE);
-    const cached = await cache.match(req);
-    const network = fetch(req).then(res => {
-      if (res && (res.ok || res.type === 'opaque')) cache.put(req, res.clone());
-      return res;
-    }).catch(() => cached);
-    return cached || network;
-  })());
+self.addEventListener('push', event => {
+  let d = {};
+  try { d = event.data ? event.data.json() : {}; } catch (e) { d = { body: event.data ? event.data.text() : '' }; }
+  const title = d.title || '☾ Astro Paquita';
+  event.waitUntil(self.registration.showNotification(title, {
+    body: d.body || '',
+    icon: '/icons/icon-192.png',
+    badge: '/icons/icon-192.png',
+    tag: d.tag || 'astro-paquita',
+    data: { url: d.url || '/' },
+  }));
 });
 
-self.addEventListener('message', event => {
-  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
-  if (event.data && event.data.type === 'SHOW_NOTIFICATION') {
-    self.registration.showNotification(event.data.title || 'Astro Paquita', {
-      body: event.data.body || '',
-      icon: event.data.icon || 'icons/icon-192.png'
-    });
-  }
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  const url = new URL((event.notification.data && event.notification.data.url) || '/', self.location.origin).href;
+  event.waitUntil((async () => {
+    const fenetres = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const c of fenetres) {
+      if (new URL(c.url).origin === self.location.origin && 'focus' in c) return c.focus();
+    }
+    return self.clients.openWindow(url);
+  })());
 });

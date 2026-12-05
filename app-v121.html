@@ -10619,7 +10619,7 @@ chargerStatutCompte().then(() => gererRetourPackQuestions()).catch(() => {});
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', async () => {
     try {
-      const reg = await navigator.serviceWorker.register('sw.js?v=astro-paquita-v99-ui-fix-20260825', { updateViaCache: 'none' });
+      const reg = await navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' });
       await reg.update();
     } catch (err) {
       console.warn('Service worker non enregistré :', err);

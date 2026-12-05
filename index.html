@@ -20,7 +20,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#1b0f24;col
 <script>
 (()=>{
  'use strict';
- const VERSION='20261205-nuit-doree-v220';
+ const VERSION='20261205-nuit-doree-v221';
  const API_ORIGIN='https://astro-paquita-backend.onrender.com';
  const frame=document.getElementById('ap-preview-frame');
  const boot=document.getElementById('ap-preview-boot');
@@ -62,7 +62,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#1b0f24;col
    });
  }
  async function clearOldWorkers(){
-   try{if('serviceWorker' in navigator){for(const reg of await navigator.serviceWorker.getRegistrations())await reg.unregister();}}catch(e){}
+   try{if('serviceWorker' in navigator){for(const reg of await navigator.serviceWorker.getRegistrations()){const u=(reg.active||reg.waiting||reg.installing||{}).scriptURL||'';if(new URL(u||'x:/',location.href).pathname==='/sw.js'){try{await reg.update();}catch(e){}continue;}await reg.unregister();};}}catch(e){}
    try{if('caches' in window){for(const key of await caches.keys())await caches.delete(key);}}catch(e){}
  }
  function patchApiFetch(w){
@@ -149,7 +149,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#1b0f24;col
    try{w=frame.contentWindow;d=frame.contentDocument;root=d&&d.getElementById('ap-final-root');}catch(e){fail('La page Astro Paquita n’est pas accessible.');return;}
    if(!d||!root){fail('La page de base ne contient pas le point de montage de la nouvelle interface.');return;}
    patchApiFetch(w);addStyle(d);ensureCss(d);
-   try{if(w.navigator&&'serviceWorker' in w.navigator){for(const reg of await w.navigator.serviceWorker.getRegistrations())await reg.unregister();}}catch(e){}
+   try{if(w.navigator&&'serviceWorker' in w.navigator){for(const reg of await w.navigator.serviceWorker.getRegistrations()){const u=(reg.active||reg.waiting||reg.installing||{}).scriptURL||'';if(new URL(u||'x:/',location.href).pathname==='/sw.js')continue;await reg.unregister();};}}catch(e){}
    try{await loadScript(d,'/assets/account-isolation.js');}catch(e){fail('La séparation des comptes n’a pas pu être chargée.');return;}
    for(let i=0;i<16&&!w.AstroTruth;i++)await sleep(125);
    if(!w.AstroTruth){try{await loadScript(d,'/assets/truth-engine.js');}catch(e){fail('Le moteur astrologique n’a pas pu être chargé.');return;}}
