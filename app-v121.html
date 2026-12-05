@@ -2832,10 +2832,11 @@ async function soumettreConnexion(estInscription) {
     const resp = await fetch(BACKEND_URL + '/api/auth/' + (estInscription ? 'signup' : 'login'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(estInscription ? { email, motDePasse, prenom, consentement: !!window.__AP_CONSENT__, consentement_version: '2026-12' } : { email, motDePasse, prenom })
+      body: JSON.stringify(estInscription ? { email, motDePasse, prenom, consentement: !!window.__AP_CONSENT__, consentement_version: '2026-12', parrain: (()=>{try{return localStorage.getItem('ap-parrain')||undefined;}catch(e){return undefined;}})() } : { email, motDePasse, prenom })
     });
     const data = await resp.json();
     if (!resp.ok) { erreurEl.textContent = data.erreur || 'Erreur.'; return; }
+    if (estInscription) { try { localStorage.removeItem('ap-parrain'); if (data.parrainage) localStorage.setItem('ap-parrainage-ok', JSON.stringify(data.parrainage)); } catch (e) {} }
     definirToken(data.token);
     USER_CONNECTE = data;
     window.USER_CONNECTE = USER_CONNECTE;
