@@ -1,6 +1,6 @@
 {
   "packageId": "com.astropaquita.app",
-  "host": "astro-paquita.onrender.com",
+  "host": "astropaquita.app",
   "name": "Astro Paquita — Votre Destinée",
   "launcherName": "Astro Paquita",
   "display": "standalone",
@@ -13,8 +13,8 @@
   "backgroundColor": "#1b0f24",
   "enableNotifications": true,
   "startUrl": "/index.html",
-  "iconUrl": "https://astro-paquita.onrender.com/icons/icon-512.png",
-  "maskableIconUrl": "https://astro-paquita.onrender.com/icons/icon-512-maskable.png",
+  "iconUrl": "https://astropaquita.app/icons/icon-512.png",
+  "maskableIconUrl": "https://astropaquita.app/icons/icon-512-maskable.png",
   "splashScreenFadeOutDuration": 300,
   "signingKey": {
     "path": "./astro-paquita-upload.keystore",
@@ -24,7 +24,7 @@
   "appVersionCode": 1,
   "shortcuts": [],
   "generatorApp": "bubblewrap-cli",
-  "webManifestUrl": "https://astro-paquita.onrender.com/manifest.json",
+  "webManifestUrl": "https://astropaquita.app/manifest.json",
   "fallbackType": "customtabs",
   "features": {},
   "alphaDependencies": { "enabled": false },

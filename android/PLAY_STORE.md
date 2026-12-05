@@ -17,7 +17,7 @@ Prérequis : Node.js 18+ et Java 17.
 
     npm install -g @bubblewrap/cli
     cd android
-    bubblewrap init --manifest=https://astro-paquita.onrender.com/manifest.json
+    bubblewrap init --manifest=https://astropaquita.app/manifest.json
     # répondre aux questions en reprenant les valeurs de twa-manifest.json
     bubblewrap build
 
@@ -32,11 +32,11 @@ Fichier à déposer dans la Play Console : `app-release-bundle.aab`.
    copier l'empreinte **SHA-256** du certificat de signature d'application.
 2. La coller dans `.well-known/assetlinks.json` à la place de
    `A_REMPLACER_PAR_L_EMPREINTE_SHA256_DONNEE_PAR_LA_PLAY_CONSOLE`.
-3. Vérifier : https://astro-paquita.onrender.com/.well-known/assetlinks.json
+3. Vérifier : https://astropaquita.app/.well-known/assetlinks.json
 
 ## Pages déjà prêtes pour la fiche Play Store
-- Politique de confidentialité : https://astro-paquita.onrender.com/confidentialite.html
-- Suppression de compte : https://astro-paquita.onrender.com/suppression-compte.html
+- Politique de confidentialité : https://astropaquita.app/confidentialite.html
+- Suppression de compte : https://astropaquita.app/suppression-compte.html
 
 ## Fiche Play Store
 - Catégorie : Style de vie (ou Divertissement)
