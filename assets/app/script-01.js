@@ -273,7 +273,9 @@ RÈGLE CENTRALE ASTRO PAQUITA — COHÉRENCE ENTRE TOUS LES MODULES :
 function apSystemCoherent(system, feature){
   const lang=(typeof AP_LANG!=='undefined'?AP_LANG:(localStorage.getItem('astro-lang')||'fr'));
   const langRule={fr:'Réponds intégralement en français.',en:'Answer entirely in English.',es:'Responde íntegramente en español.',ar:'أجب بالكامل باللغة العربية.'}[lang]||'Réponds intégralement en français.';
-  return String(system||'')+'\n\n'+AP_COHERENCE_POLICY+'\n'+langRule+'\nModule : '+String(feature||'general')+'.';
+  // Nouveaux écrans (05/12/2026) : « L'essentiel en 3 points » affiché en tête de chaque lecture.
+  const essentiel='\nÀ la toute fin de ta réponse, ajoute une dernière ligne, seule, au format exact « ESSENTIEL: idée 1 | idée 2 | idée 3 » : les trois idées clés de la lecture, chacune en une phrase courte (12 mots maximum), en langage clair et concret, dans la langue et le registre de la lecture, sans jargon technique (pas de degrés, de maisons, ni de noms d’aspects).';
+  return String(system||'')+'\n\n'+AP_COHERENCE_POLICY+'\n'+langRule+essentiel+'\nModule : '+String(feature||'general')+'.';
 }
 
 async function appelerClaude({ system, messages, max_tokens, model, feature, featureContext }) {
