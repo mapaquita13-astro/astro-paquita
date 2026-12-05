@@ -5,8 +5,18 @@
 'use strict';
 if(window.__AP_V161_BOOTSTRAP__)return;
 window.__AP_V161_BOOTSTRAP__=true;
-const VER='20261205-nuit-doree-v225';
+const VER='20261205-nuit-doree-v226';
 let attempts=0;
+// Téléchargement en parallèle dès le départ : les scripts restent exécutés un par un
+// dans le même ordre, mais on n'attend plus chaque fichier avant de demander le suivant.
+(function(){
+  const fichiers=["assets/v164-analysis-restore.js", "assets/v174-forecast-v121-navigation.js", "assets/v181-forecast-export.js", "assets/v166-domain-timing.js", "assets/v173-timing-v121-range.js", "assets/v167-forecast-ui.js", "assets/v168-future-hub.js", "assets/v170-profile-inputs-places.js", "assets/v162-mobile.js", "assets/v171-visual-polish.js", "assets/relations-forecast-ui.js", "assets/global-i18n.js", "assets/global-i18n-ui-fixes.js", "assets/v182-free-premium-guard.js", "assets/v196-calendar-readable-signals.js", "assets/v162-runtime-fix.js", "assets/v165-v121-methods.js", "assets/v162-markdown-fix.js", "assets/v169-natal-houses.js", "assets/forecast-prev-next-loader.js", "assets/truth-engine.js", "assets/account-isolation.js", "assets/account-switch-guard.js", "assets/profile-recovery-fix.js", "assets/profile-server-merge.js", "assets/push-notifications.js", "assets/referral.js", "assets/reading-export.js"];
+  for(const f of fichiers){
+    if(document.querySelector('link[data-ap-pre="'+f+'"]'))continue;
+    const l=document.createElement('link');l.rel='preload';l.as='script';l.href=f+'?v='+VER;l.setAttribute('data-ap-pre',f);
+    document.head.appendChild(l);
+  }
+})();
 function load(src,id,onload){
   const existing=document.getElementById(id);
   if(existing){
