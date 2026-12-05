@@ -60,22 +60,24 @@ function rendreMois(box,res){
    +blocDomaines(moyenneDomaines(res));
 }
 function rendreMoisGroupes(box,start,n,titreTxt){
-  let p=null;try{p=AstroTruth.period(start,n);}catch(e){}
-  const pts=p&&Array.isArray(p.points)?p.points:[];if(!pts.length){box.remove();return;}
+  const pts=arguments[4]||[];if(!pts.length){box.innerHTML=titre(titreTxt)+'<div style="font-size:14px;color:#cdb8c8">Calcul impossible pour ce profil (heure de naissance nécessaire).</div>';return;}
   const moyen=pt=>{const v=Object.values(pt.scores||{});return v.length?v.reduce((a,b)=>a+b,0)/v.length:0;};
   const L=labels();
   if(n<=3){
     box.innerHTML=titre(titreTxt)+'<div style="display:flex;flex-direction:column;gap:8px">'+pts.map(pt=>{const [y,m]=pt.month.split('-').map(Number);const sc=pt.scores||{};const top=Object.keys(sc).filter(k=>L[k]).sort((a,b)=>sc[b]-sc[a]);const fort=top[0],faible=top[top.length-1];return '<div style="padding:12px 14px;border-radius:16px;background:rgba(255,246,223,.05)"><div style="display:flex;justify-content:space-between;align-items:center"><span style="'+CG+';font-size:21px;font-weight:600;color:#fff6df;text-transform:capitalize">'+NOMS_MOIS[m-1]+' '+y+'</span>'+points(note(moyen(pt)))+'</div><div style="font-size:13.5px;color:#cdb8c8;margin-top:4px">'+(fort&&sc[fort]>0.4?'Porteur pour <b style="color:#f4dfaa">'+esc(L[fort].toLowerCase())+'</b>':'Mois plutôt calme')+(faible&&sc[faible]<-0.4?' · à ménager : '+esc(L[faible].toLowerCase()):'')+'</div></div>';}).join('')+'</div>';
     return;
   }
-  const vals=pts.map(moyen);const max=Math.max(0.5,...vals.map(Math.abs));const tri=pts.map((pt,i)=>({pt,v:vals[i]})).sort((a,b)=>b.v-a.v);
+  const vals=pts.map(moyen);if(vals.every(v=>Math.abs(v)<0.05)){box.innerHTML=titre(titreTxt)+'<div style="font-size:14px;color:#cdb8c8">Aucun mois ne se détache nettement : année plutôt régulière.</div>';return;}
+  const lo=Math.min(...vals),hi=Math.max(...vals),max=Math.max(0.05,(hi-lo)/2),mid=(hi+lo)/2;const tri=pts.map((pt,i)=>({pt,v:vals[i]})).sort((a,b)=>b.v-a.v);
   const meilleurs=tri.slice(0,2).filter(x=>x.v>0).map(x=>NOMS_MOIS[Number(x.pt.month.split('-')[1])-1]);
   const delicats=tri.slice(-2).filter(x=>x.v<0).map(x=>NOMS_MOIS[Number(x.pt.month.split('-')[1])-1]);
-  box.innerHTML=titre(titreTxt)+'<div style="display:grid;grid-template-columns:repeat('+pts.length+',minmax(0,1fr));gap:4px;align-items:end;height:120px">'+vals.map(v=>'<div style="height:'+(14+Math.round((v+max)/(2*max)*100))+'px;border-radius:6px 6px 3px 3px;background:'+(v>max*0.35?'#e5c984':v<-max*0.25?'#9b4a5c':'rgba(229,201,132,.5)')+'"></div>').join('')+'</div><div style="display:grid;grid-template-columns:repeat('+pts.length+',minmax(0,1fr));gap:4px;margin-top:6px;font-size:10.5px;color:#cdb8c8;text-align:center">'+pts.map(pt=>'<div>'+NOMS_MOIS[Number(pt.month.split('-')[1])-1].slice(0,1).toUpperCase()+'</div>').join('')+'</div>'
-   +(meilleurs.length?'<p style="margin:12px 0 0;font-size:14px;color:#f4dfaa"><b>Tes meilleurs mois :</b> '+meilleurs.join(' et ')+'</p>':'')
+  box.innerHTML=titre(titreTxt)+'<div style="display:grid;grid-template-columns:repeat('+pts.length+',minmax(0,1fr));gap:4px;align-items:end;height:120px">'+vals.map(v=>'<div style="height:'+(14+Math.round((v-lo)/(2*max)*100))+'px;border-radius:6px 6px 3px 3px;background:'+(v-mid>max*0.4&&v>0?'#e5c984':v-mid<-max*0.4&&v<0?'#9b4a5c':'rgba(229,201,132,.5)')+'"></div>').join('')+'</div><div style="display:grid;grid-template-columns:repeat('+pts.length+',minmax(0,1fr));gap:4px;margin-top:6px;font-size:10.5px;color:#cdb8c8;text-align:center">'+pts.map(pt=>'<div>'+NOMS_MOIS[Number(pt.month.split('-')[1])-1].slice(0,1).toUpperCase()+'</div>').join('')+'</div>'
+   +'<p style="margin:10px 0 0;font-size:12.5px;color:#cdb8c8;text-align:center">Plus la barre est haute, plus le mois t’est favorable.</p>'+(meilleurs.length?'<p style="margin:12px 0 0;font-size:14px;color:#f4dfaa"><b>Tes meilleurs mois :</b> '+meilleurs.join(' et ')+'</p>':'')
    +(delicats.length?'<p style="margin:4px 0 0;font-size:14px;color:#e8b6c0"><b>Plus exigeants :</b> '+delicats.join(' et ')+'</p>':'');
 }
 
+function moisCalcules(start,n,fin){const s0=new Date(start.getFullYear(),start.getMonth(),1);const dates=[];for(let i=0;i<n;i++)[3,10,17,24].forEach(j=>dates.push(new Date(s0.getFullYear(),s0.getMonth()+i,j)));
+  calculerJours(dates,res=>{const pts=[];for(let i=0;i<n;i++){const grp=res.slice(i*4,i*4+4);const m=new Date(s0.getFullYear(),s0.getMonth()+i,1);const sc={};Object.keys(labels()).forEach(k=>sc[k]=0);const md=moyenneDomaines(grp);Object.keys(md).forEach(k=>sc[k]=md[k]);pts.push({month:m.getFullYear()+'-'+String(m.getMonth()+1).padStart(2,'0'),scores:sc});}fin(pts);});}
 let derniereCle='';
 function verifier(){
   const page=document.getElementById('ap-page');if(!page)return;
@@ -92,8 +94,8 @@ function verifier(){
   try{AstroTruth.currentProfile&&AstroTruth.currentProfile();}catch(e){}
   if(per==='semaine'){calculerJours(joursPlage(start,7),res=>{if(box.dataset.cle===cle)rendreSemaine(box,res);});}
   else if(per==='mois'){calculerJours(joursPlage(start,31),res=>{if(box.dataset.cle===cle)rendreMois(box,res);});}
-  else if(per==='trimestre'){setTimeout(()=>{if(box.dataset.cle===cle)rendreMoisGroupes(box,start,3,'Tes 3 mois');},0);}
-  else if(per==='annee'){setTimeout(()=>{if(box.dataset.cle===cle)rendreMoisGroupes(box,start,12,'Ton année en un coup d’œil');},0);}
+  else if(per==='trimestre'){moisCalcules(start,3,pts=>{if(box.dataset.cle===cle)rendreMoisGroupes(box,start,3,'Tes 3 mois',pts);});}
+  else if(per==='annee'){moisCalcules(start,12,pts=>{if(box.dataset.cle===cle)rendreMoisGroupes(box,start,12,'Ton année en un coup d’œil',pts);});}
   else {calculerJours([start],res=>{if(box.dataset.cle!==cle)return;const r=res[0];box.innerHTML=titre('Ta journée par domaine')+(r.sig.length?blocDomaines(scoresDomaines(r.sig)):'<div style="font-size:14px;color:#cdb8c8">Peu d’influences marquées ce jour-là.</div>');});}
 }
 let attente=false;
