@@ -5,7 +5,7 @@
 'use strict';
 if(window.__AP_V161_BOOTSTRAP__)return;
 window.__AP_V161_BOOTSTRAP__=true;
-const VER='20261205-nuit-doree-v232';
+const VER='20261205-nuit-doree-v233';
 let attempts=0;
 // Téléchargement en parallèle dès le départ : les scripts restent exécutés un par un
 // dans le même ordre, mais on n'attend plus chaque fichier avant de demander le suivant.
@@ -106,7 +106,7 @@ function start(){
   load('assets/account-isolation.js?v='+VER,'ap-account-isolation',function(){
     load('assets/account-switch-guard.js?v='+VER,'ap-account-switch-guard',function(){
       load('assets/profile-recovery-fix.js?v='+VER,'ap-profile-recovery-fix',function(){
-        load('assets/profile-server-merge.js?v='+VER,'ap-profile-server-merge',function(){load('assets/push-notifications.js?v='+VER,'ap-push-notifications');load('assets/referral.js?v='+VER,'ap-referral');load('assets/reading-export.js?v='+VER,'ap-reading-export');load('assets/essentiel.js?v='+VER,'ap-essentiel');startCore();});
+        load('assets/profile-server-merge.js?v='+VER,'ap-profile-server-merge',function(){load('assets/push-notifications.js?v='+VER,'ap-push-notifications');load('assets/referral.js?v='+VER,'ap-referral');load('assets/reading-export.js?v='+VER,'ap-reading-export');load('assets/essentiel.js?v='+VER,'ap-essentiel');load('assets/previsions-periodes.js?v='+VER,'ap-previsions-periodes');startCore();});
       });
     });
   });
