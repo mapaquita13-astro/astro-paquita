@@ -52,13 +52,31 @@ async function rendre(box){
   });
 }
 function injecter(){
-  const ancre=document.getElementById('ap-profile-account');
-  if(!ancre||document.getElementById('ap-push-card')||!token())return;
-  const bloc=ancre.closest('.ap-actions');if(!bloc)return;
-  const box=document.createElement('div');box.id='ap-push-card';box.className='ap-card';
-  box.style.cssText='margin-top:16px;padding:16px;border-radius:16px';
-  bloc.insertAdjacentElement('afterend',box);
-  rendre(box).catch(()=>{box.remove();});
+  if(!token())return;
+  const page=document.getElementById('ap-page');if(!page)return;
+  // Page Profil (onglet « Plus ») : encart en haut de la page.
+  if(document.getElementById('ap-profile-account')&&!document.getElementById('ap-push-card')){
+    const box=document.createElement('div');box.id='ap-push-card';box.className='ap-card';
+    box.style.cssText='margin:0 0 16px;padding:16px;border-radius:16px';
+    page.insertAdjacentElement('afterbegin',box);
+    rendre(box).catch(()=>{box.remove();});
+  }
+  // Accueil : bandeau tant que la notification n'est pas activée (masquable).
+  const hero=page.querySelector('.apx-home > .apx-hero');
+  if(hero&&!document.getElementById('ap-push-home')&&supporte()){
+    let masque=false;try{masque=localStorage.getItem('ap-push-home-masque')==='1';}catch(e){}
+    if(masque||top.Notification.permission==='denied')return;
+    const box=document.createElement('div');box.id='ap-push-home';box.className='ap-card';
+    box.style.cssText='margin:14px 0;padding:14px 16px;border-radius:16px;display:none';
+    hero.insertAdjacentElement('afterend',box);
+    abonnementActuel().then(sub=>{
+      if(sub&&top.Notification.permission==='granted'){box.remove();return;}
+      box.style.display='block';
+      box.innerHTML='<p style="margin:0 0 10px"><b>🔔 Ton ciel du jour chaque matin</b><br><span style="font-size:14px;opacity:.85">Un rappel vers 8h30 quand ta lecture du jour est prête.</span></p><div class="ap-actions"><button class="ap-btn ap-btn-primary" data-h="on">Activer</button><button class="ap-btn ap-btn-outline" data-h="non">Plus tard</button></div><p class="ap-push-msg" style="font-size:13px;margin:8px 0 0"></p>';
+      box.querySelector('[data-h=non]').onclick=()=>{try{localStorage.setItem('ap-push-home-masque','1');}catch(e){}box.remove();};
+      box.querySelector('[data-h=on]').onclick=async(ev)=>{ev.target.disabled=true;try{await activer();box.innerHTML='<p style="margin:0">🔔 Notification activée : à demain matin !</p>';setTimeout(()=>box.remove(),4000);}catch(e){box.querySelector('.ap-push-msg').textContent=e.message||'Activation impossible.';ev.target.disabled=false;}};
+    }).catch(()=>box.remove());
+  }
 }
 new MutationObserver(injecter).observe(document.documentElement,{childList:true,subtree:true});
 injecter();
