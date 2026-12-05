@@ -2535,35 +2535,48 @@ const BACKEND_URL = '';
 // ============================================================
 // MODE MAINTENANCE GLOBAL — piloté depuis admin.html
 // ============================================================
+// Adresse absolue : ce contrôle part avant le raccord des appels /api/ fait par index.html.
+const MAINT_API='https://astro-paquita-backend.onrender.com';
 async function verifierMaintenanceSite(){
   try{
-    const qs=new URLSearchParams(location.search);
-    if(qs.get('maintenance_preview')==='1') localStorage.setItem('astro-maintenance-bypass','1');
-    const r=await fetch(BACKEND_URL+'/api/status?ts='+Date.now(),{cache:'no-store'});
+    const r=await fetch(MAINT_API+'/api/status?ts='+Date.now(),{cache:'no-store'});
     if(!r.ok)return;
     const data=await r.json();
     const m=data&&data.maintenance;
-    if(!m||!m.enabled)return;
+    const ecran=document.getElementById('astro-maintenance-screen');
+    if(!m||!m.enabled){if(ecran){ecran.remove();document.documentElement.style.overflow='';}return;}
 
-    // Un profil Administrateur déjà connecté traverse automatiquement la maintenance.
+    // L'Administrateur et les comptes autorisés (liste gérée dans admin.html) traversent la maintenance.
     const tok=localStorage.getItem('astro-token');
     if(tok){
       try{
-        const me=await fetch(BACKEND_URL+'/api/me',{headers:{Authorization:'Bearer '+tok},cache:'no-store'});
-        if(me.ok){const u=await me.json();if(u&&(u.role==='admin'||u.maintenance_allowed))return;}
+        const me=await fetch(MAINT_API+'/api/me',{headers:{Authorization:'Bearer '+tok},cache:'no-store'});
+        if(me.ok){const u=await me.json();if(u&&(u.role==='admin'||u.maintenance_allowed)){if(ecran){ecran.remove();document.documentElement.style.overflow='';}return;}}
       }catch(e){}
     }
-    if(localStorage.getItem('astro-maintenance-bypass')==='1')return;
-    if(document.getElementById('astro-maintenance-screen'))return;
+    if(ecran){ecran.style.display='flex';document.documentElement.style.overflow='hidden';return;}
     const el=document.createElement('div');
     el.id='astro-maintenance-screen';
     el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');
-    el.innerHTML=`<div style="max-width:620px;padding:42px 30px;text-align:center"><div style="font-size:42px;color:#c9a84c;margin-bottom:10px">✦ ☾ ✦</div><div style="font-family:Georgia,serif;font-size:34px;color:#fff6df;letter-spacing:.04em">ASTRO PAQUITA</div><div style="width:90px;height:1px;background:#c9a84c;margin:22px auto"></div><h1 style="font-family:Georgia,serif;font-size:29px;color:#f4dfaa;margin:0 0 14px">Le cabinet est momentanément fermé</h1><p style="font-size:17px;line-height:1.65;color:#f6edf3">${String(m.message||'Astro Paquita se refait une beauté. Le site sera de retour très bientôt.').replace(/</g,'&lt;')}</p><p style="font-size:13px;color:#cdb8c8;margin-top:28px">Merci pour votre patience.</p></div>`;
-    Object.assign(el.style,{position:'fixed',inset:'0',zIndex:'999999',display:'flex',alignItems:'center',justifyContent:'center',background:'radial-gradient(circle at 50% 10%,#5b264f 0,#35102f 42%,#180b19 100%)',fontFamily:'Lato,Arial,sans-serif'});
+    el.innerHTML=`<div style="max-width:620px;padding:42px 30px;text-align:center"><div style="font-size:42px;color:#c9a84c;margin-bottom:10px">✦ ☾ ✦</div><div style="font-family:Georgia,serif;font-size:34px;color:#fff6df;letter-spacing:.04em">ASTRO PAQUITA</div><div style="width:90px;height:1px;background:#c9a84c;margin:22px auto"></div><h1 style="font-family:Georgia,serif;font-size:29px;color:#f4dfaa;margin:0 0 14px">Le cabinet est momentanément fermé</h1><p style="font-size:17px;line-height:1.65;color:#f6edf3">${String(m.message||'Astro Paquita se refait une beauté. Le site sera de retour très bientôt.').replace(/</g,'&lt;')}</p><p style="font-size:13px;color:#cdb8c8;margin-top:28px">Merci pour votre patience.</p><button type="button" id="astro-maintenance-login" style="margin-top:22px;background:transparent;border:1px solid rgba(229,201,132,.6);color:#f4dfaa;border-radius:999px;padding:9px 20px;font:600 13px Lato,Arial,sans-serif;cursor:pointer">Accès autorisé : se connecter</button></div>`;
+    Object.assign(el.style,{position:'fixed',inset:'0',zIndex:'2147483646',display:'flex',alignItems:'center',justifyContent:'center',background:'radial-gradient(circle at 50% 10%,#5b264f 0,#35102f 42%,#180b19 100%)',fontFamily:'Lato,Arial,sans-serif'});
     document.documentElement.style.overflow='hidden';document.body.appendChild(el);
+    // Un compte autorisé se connecte : l'écran s'efface, puis la vérification reprend
+    // dès que le jeton change (non autorisé = l'écran revient).
+    el.querySelector('#astro-maintenance-login').onclick=()=>{
+      try{localStorage.removeItem('astro-token');}catch(e){}
+      el.style.display='none';document.documentElement.style.overflow='';
+      if(window.USER_CONNECTE){location.reload();}
+    };
   }catch(e){console.warn('Statut maintenance indisponible',e)}
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',verifierMaintenanceSite,{once:true});else verifierMaintenanceSite();
+// Revérifie à chaque connexion/déconnexion et toutes les 2 minutes.
+(function(){let dernier=null;try{dernier=localStorage.getItem('astro-token');}catch(e){}
+  setInterval(()=>{let t=null;try{t=localStorage.getItem('astro-token');}catch(e){}if(t!==dernier){dernier=t;verifierMaintenanceSite();}},1500);
+  setInterval(verifierMaintenanceSite,120000);
+  try{localStorage.removeItem('astro-maintenance-bypass');}catch(e){}
+})();
 
 
 let TOKEN = localStorage.getItem('astro-token') || null;

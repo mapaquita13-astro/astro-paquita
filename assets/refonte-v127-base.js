@@ -209,7 +209,7 @@ async function apSaveProfileConfirmed(p){
      if(key&&item?.prenom&&!combined.has(key))combined.set(key,toRow(key,item));
    }
    combined.set(saved.legacyKey,toRow(saved.legacyKey,local[saved.legacyKey]));
-   if(combined.size>60)throw new Error('Limite de 60 profils sur le serveur : aucun profil existant n’a été supprimé. Contactez l’administration.');
+   if(combined.size>(String(window.USER_CONNECTE?.role||'')==='admin'?5000:60))throw new Error('Limite de 60 profils sur le serveur : aucun profil existant n’a été supprimé. Contactez l’administration.');
    checkSession();
    const response=await fetch(API+'/api/me/profiles/sync',{method:'POST',headers,body:JSON.stringify({profiles:[...combined.values()],active_key:saved.legacyKey}),signal:ctrl.signal});
    const payload=await response.json().catch(()=>({}));
