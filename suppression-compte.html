@@ -19,7 +19,7 @@ h2{font:600 22px/1.2 "Cormorant Garamond",Georgia,serif;color:var(--plum);margin
 label{display:block;font-weight:700;font-size:14px;margin:10px 0 4px}
 input{width:100%;height:46px;border:1px solid var(--line);border-radius:12px;padding:0 14px;font-size:16px;background:#fff}
 input:focus{outline:2px solid var(--gold);outline-offset:1px}
-a.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 22px;border-radius:999px;background:var(--plum);color:#fff;text-decoration:none;font-weight:700;margin-top:14px}
+a.btn,button.btn{border:0;cursor:pointer;font:inherit;font-weight:700;display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 22px;border-radius:999px;background:var(--plum);color:#fff;text-decoration:none;font-weight:700;margin-top:14px}
 .muted{color:var(--muted);font-size:14px}
 code{background:#f1e7d6;padding:2px 6px;border-radius:6px}
 </style>
@@ -35,9 +35,20 @@ code{background:#f1e7d6;padding:2px 6px;border-radius:6px}
 <p>Votre compte, votre adresse e-mail, tous les profils de naissance enregistrés (les vôtres et ceux de vos proches), votre journal, vos préférences et votre historique de consultations.</p>
 <p class="muted">Conservé uniquement si la loi l'impose : les factures des achats (10 ans). Un abonnement en cours est résilié, sans remboursement de la période entamée.</p>
 </section>
-<section>
-<h2>Depuis l'application</h2>
-<p>Connectez-vous, ouvrez votre espace Compte, puis touchez « Supprimer définitivement mon compte ». La suppression est immédiate.</p>
+<section id="self">
+<h2>Depuis votre compte</h2>
+<div id="self-off"><p>Connectez-vous d'abord sur <a href="/">Astro Paquita</a> depuis ce navigateur, puis revenez sur cette page : vous pourrez télécharger vos données et supprimer votre compte immédiatement.</p></div>
+<div id="self-on" style="display:none">
+<p>Compte connecté : <strong id="self-email"></strong></p>
+<h3 style="margin:14px 0 4px;font-size:16px">Télécharger mes données</h3>
+<p class="muted">Un fichier avec votre compte, vos profils, votre journal et votre historique.</p>
+<button type="button" class="btn" id="export">Télécharger mes données</button>
+<h3 style="margin:22px 0 4px;font-size:16px">Supprimer définitivement mon compte</h3>
+<p class="muted">Irréversible. Pour confirmer, recopiez l'adresse e-mail de votre compte.</p>
+<input id="confirm" type="email" autocomplete="off" placeholder="vous@exemple.fr">
+<button type="button" class="btn" id="delete" style="background:#9b2d3b">Supprimer définitivement mon compte</button>
+</div>
+<p id="self-msg" class="muted" style="margin-top:10px"></p>
 </section>
 <section>
 <h2>Ou par e-mail</h2>
@@ -56,6 +67,46 @@ code{background:#f1e7d6;padding:2px 6px;border-radius:6px}
   email.addEventListener('input', () => {
     send.href = base + '&body=' + encodeURIComponent('Je demande la suppression définitive de mon compte Astro Paquita associé à : ' + email.value.trim());
   });
+}
+{
+  const API = 'https://astro-paquita-backend.onrender.com';
+  const tok = (() => { try { return localStorage.getItem('astro-token') || ''; } catch (e) { return ''; } })();
+  const msg = document.getElementById('self-msg');
+  const h = { Authorization: 'Bearer ' + tok };
+  let me = null;
+  if (tok) {
+    fetch(API + '/api/me', { headers: h, cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(u => {
+      if (!u || !u.email) return;
+      me = u;
+      document.getElementById('self-off').style.display = 'none';
+      document.getElementById('self-on').style.display = 'block';
+      document.getElementById('self-email').textContent = u.email;
+    }).catch(() => {});
+  }
+  document.getElementById('export').onclick = async () => {
+    msg.textContent = 'Préparation du fichier…';
+    try {
+      const r = await fetch(API + '/api/me/export', { headers: h, cache: 'no-store' });
+      if (!r.ok) throw new Error('Téléchargement impossible (' + r.status + ').');
+      const blob = new Blob([JSON.stringify(await r.json(), null, 2)], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'astro-paquita-mes-donnees.json'; document.body.appendChild(a); a.click(); a.remove();
+      msg.textContent = 'Fichier téléchargé.';
+    } catch (e) { msg.textContent = e.message; }
+  };
+  document.getElementById('delete').onclick = async () => {
+    const saisi = document.getElementById('confirm').value.trim().toLowerCase();
+    if (!me || saisi !== String(me.email).toLowerCase()) { msg.textContent = "L'adresse saisie ne correspond pas à votre compte."; return; }
+    if (!confirm('Supprimer définitivement votre compte Astro Paquita ? Cette action est irréversible.')) return;
+    msg.textContent = 'Suppression…';
+    try {
+      const r = await fetch(API + '/api/me', { method: 'DELETE', headers: h });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.erreur || 'Suppression impossible.');
+      try { localStorage.clear(); } catch (e) {}
+      document.getElementById('self-on').style.display = 'none';
+      msg.textContent = 'Votre compte et vos données ont été supprimés.';
+    } catch (e) { msg.textContent = e.message; }
+  };
 }
 </script>
 </body>
